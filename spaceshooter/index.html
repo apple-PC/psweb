@@ -171,11 +171,14 @@ main.stage{position:relative;z-index:1}
 /* ============ 全屏沉浸式游戏页 ============ */
 html,body{height:100%}
 body.gpage{background:#05060a;overflow:hidden;height:100dvh;max-height:100dvh}
-.gpage .gwall{position:fixed;inset:0;z-index:0;opacity:.42;filter:blur(3px) saturate(.92);
- transform:scale(1.04);animation:gwallIn 1400ms var(--ease) both}
-@keyframes gwallIn{from{opacity:0}to{opacity:.42}}
+/* 舞台光：用游戏主色在主体背后打一层极淡的光，画面不再漂在纯黑里 */
+body.gpage:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+ background:radial-gradient(56% 44% at 50% 47%,var(--accent),transparent 72%);opacity:.085}
+.gpage .gwall{position:fixed;inset:0;z-index:0;opacity:.32;filter:blur(6px) saturate(.86);
+ transform:scale(1.05);animation:gwallIn 1400ms var(--ease) both}
+@keyframes gwallIn{from{opacity:0}to{opacity:.32}}
 .gveil{position:fixed;inset:0;z-index:0;
- background:radial-gradient(118% 86% at 50% 46%,rgba(4,5,10,.32) 0%,rgba(3,3,6,.82) 62%,rgba(2,2,4,.96) 100%)}
+ background:radial-gradient(114% 84% at 50% 46%,rgba(4,5,10,.5) 0%,rgba(3,3,6,.89) 58%,rgba(2,2,4,.97) 100%)}
 .stage.gstage{position:relative;z-index:1;max-width:none;width:100%;margin:0;
  padding:clamp(46px,7vh,74px) 16px clamp(30px,5vh,54px);
  display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -185,12 +188,23 @@ body.gpage{background:#05060a;overflow:hidden;height:100dvh;max-height:100dvh}
 .gstage .panel{background:none;border:none;border-radius:0;box-shadow:none;backdrop-filter:none;
  -webkit-backdrop-filter:none;padding:0;display:flex;flex-direction:column;align-items:center;
  max-width:100%;max-height:100%}
+/* 左上游戏标识：像主机游戏的静默水印 */
+.gtag{position:fixed;top:clamp(12px,2vh,20px);left:clamp(14px,2vw,26px);z-index:6;pointer-events:none;
+ display:flex;align-items:center;gap:10px;animation:gtagIn 900ms var(--ease) 260ms both}
+@keyframes gtagIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.gtag i{width:2px;height:15px;border-radius:2px;background:var(--accent);opacity:.9;
+ box-shadow:0 0 12px var(--accent)}
+.gtag b{font-size:12.5px;font-weight:600;color:rgba(255,255,255,.86);letter-spacing:.005em}
+.gtag span{font-size:8.5px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.3);font-weight:600}
 /* HUD：极简浮层，右上角 */
 .hud{position:fixed;top:clamp(12px,2vh,20px);right:clamp(14px,2vw,26px);z-index:6;
  display:flex;gap:clamp(12px,2vw,22px);justify-content:flex-end;flex-wrap:wrap;
  margin:0;padding:0;pointer-events:none}
-.hud .cell{background:none;border:none;border-radius:0;padding:0;min-width:0;text-align:right;
- backdrop-filter:none;-webkit-backdrop-filter:none}
+.hud .cell{background:none;border:none;border-radius:0;padding:0 0 0 clamp(10px,1.7vw,20px);min-width:0;text-align:right;
+ position:relative;backdrop-filter:none;-webkit-backdrop-filter:none}
+.hud .cell:first-child{padding-left:0}
+.hud .cell+.cell:before{content:"";position:absolute;left:0;top:1px;bottom:1px;width:1px;
+ background:linear-gradient(180deg,transparent,rgba(255,255,255,.15),transparent)}
 .hud .cell .k{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.34);font-weight:600}
 .hud .cell .v{font-size:clamp(15px,1.6vw,19px);font-weight:600;margin-top:2px;color:#fff;letter-spacing:-.01em}
 .msg{position:fixed;left:50%;top:clamp(56px,9vh,86px);transform:translateX(-50%);z-index:7;
@@ -201,9 +215,14 @@ body.gpage{background:#05060a;overflow:hidden;height:100dvh;max-height:100dvh}
 .controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0;
  opacity:.9;transition:opacity 260ms var(--ease)}
 .controls:hover{opacity:1}
-.controls .btn{padding:9px 20px;font-size:12.5px;background:rgba(255,255,255,.09);
- border-color:rgba(255,255,255,.16);box-shadow:none;backdrop-filter:blur(10px);color:#eef4ff}
-.controls .btn:hover{background:rgba(255,255,255,.16);transform:none}
+.controls .btn{padding:10px 22px;font-size:12.5px;font-weight:550;border-radius:999px;
+ background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);color:#eef4ff;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 26px -14px rgba(0,0,0,.9);
+ transition:background 200ms var(--ease),border-color 200ms var(--ease),transform 160ms var(--ease)}
+.controls .btn:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.26);transform:translateY(-1px)}
+.controls .btn:active{transform:scale(.97)}
+.controls .btn.sec{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.11);color:rgba(255,255,255,.74)}
+.controls .btn.sec:hover{background:rgba(255,255,255,.09);color:#fff}
 /* 底部角落提示：几秒后自动淡出 */
 .ghint{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;
  font-size:11px;letter-spacing:.1em;color:rgba(255,255,255,.34);pointer-events:none;
@@ -228,13 +247,15 @@ body.gpage{background:#05060a;overflow:hidden;height:100dvh;max-height:100dvh}
 }
 
 
-.ss canvas{display:block;margin:0 auto;background:#05060a;border-radius:12px;touch-action:none;max-width:100%}
+.ss canvas{display:block;margin:0 auto;background:#05060a;border-radius:14px;touch-action:none;
+ box-shadow:0 0 0 1px rgba(255,255,255,.07),0 46px 100px -46px #000}
 
 </style>
 </head>
 <body class="gpage">
 <div class="gwall"><svg class="wp-art" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="593" cy="1008" r="3.0" fill="#fff" opacity="0.48"/><circle cx="335" cy="250" r="1.0" fill="#fff" opacity="0.52"/><circle cx="887" cy="687" r="1.4" fill="#fff" opacity="0.27"/><circle cx="690" cy="32" r="2.8" fill="#fff" opacity="0.74"/><circle cx="915" cy="593" r="2.5" fill="#fff" opacity="0.27"/><circle cx="167" cy="593" r="1.7" fill="#fff" opacity="0.55"/><circle cx="1196" cy="730" r="1.6" fill="#fff" opacity="0.43"/><circle cx="935" cy="7" r="2.1" fill="#fff" opacity="0.47"/><circle cx="1184" cy="72" r="2.6" fill="#fff" opacity="0.47"/><circle cx="1811" cy="478" r="2.6" fill="#fff" opacity="0.71"/><circle cx="1687" cy="866" r="2.1" fill="#fff" opacity="0.75"/><circle cx="1069" cy="364" r="2.5" fill="#fff" opacity="0.20"/><circle cx="605" cy="232" r="2.1" fill="#fff" opacity="0.77"/><circle cx="1736" cy="536" r="2.7" fill="#fff" opacity="0.28"/><circle cx="373" cy="458" r="1.0" fill="#fff" opacity="0.58"/><circle cx="1759" cy="1067" r="2.3" fill="#fff" opacity="0.58"/><circle cx="489" cy="276" r="1.1" fill="#fff" opacity="0.65"/><circle cx="1685" cy="1036" r="2.9" fill="#fff" opacity="0.49"/><circle cx="1233" cy="794" r="3.0" fill="#fff" opacity="0.62"/><circle cx="693" cy="225" r="1.5" fill="#fff" opacity="0.41"/><circle cx="1261" cy="170" r="2.9" fill="#fff" opacity="0.43"/><circle cx="583" cy="87" r="2.5" fill="#fff" opacity="0.39"/><circle cx="1398" cy="697" r="2.1" fill="#fff" opacity="0.36"/><circle cx="231" cy="636" r="2.6" fill="#fff" opacity="0.36"/><circle cx="514" cy="402" r="1.0" fill="#fff" opacity="0.44"/><circle cx="1759" cy="284" r="2.2" fill="#fff" opacity="0.46"/><circle cx="1857" cy="689" r="0.9" fill="#fff" opacity="0.77"/><circle cx="300" cy="71" r="2.6" fill="#fff" opacity="0.26"/><circle cx="453" cy="462" r="2.7" fill="#fff" opacity="0.61"/><circle cx="692" cy="407" r="1.9" fill="#fff" opacity="0.79"/><circle cx="18" cy="15" r="2.3" fill="#fff" opacity="0.35"/><circle cx="977" cy="920" r="2.1" fill="#fff" opacity="0.67"/><circle cx="739" cy="744" r="2.1" fill="#fff" opacity="0.74"/><circle cx="1083" cy="290" r="1.2" fill="#fff" opacity="0.27"/><circle cx="1656" cy="225" r="0.9" fill="#fff" opacity="0.46"/><circle cx="1800" cy="662" r="2.8" fill="#fff" opacity="0.72"/><circle cx="661" cy="1066" r="1.7" fill="#fff" opacity="0.28"/><circle cx="11" cy="558" r="1.7" fill="#fff" opacity="0.25"/><circle cx="1765" cy="324" r="1.0" fill="#fff" opacity="0.32"/><circle cx="411" cy="1072" r="2.5" fill="#fff" opacity="0.41"/><circle cx="1217" cy="323" r="1.3" fill="#fff" opacity="0.66"/><circle cx="741" cy="521" r="2.9" fill="#fff" opacity="0.57"/><circle cx="220" cy="1074" r="2.6" fill="#fff" opacity="0.59"/><circle cx="1901" cy="1023" r="0.9" fill="#fff" opacity="0.52"/><circle cx="847" cy="863" r="1.4" fill="#fff" opacity="0.47"/><circle cx="631" cy="939" r="1.0" fill="#fff" opacity="0.68"/><circle cx="1099" cy="211" r="1.0" fill="#fff" opacity="0.22"/><circle cx="441" cy="24" r="3.2" fill="#fff" opacity="0.37"/><circle cx="1300" cy="864" r="2.1" fill="#fff" opacity="0.80"/><circle cx="270" cy="384" r="1.4" fill="#fff" opacity="0.68"/><circle cx="1361" cy="906" r="2.3" fill="#fff" opacity="0.65"/><circle cx="322" cy="938" r="1.4" fill="#fff" opacity="0.56"/><circle cx="1053" cy="362" r="2.2" fill="#fff" opacity="0.20"/><circle cx="498" cy="555" r="2.4" fill="#fff" opacity="0.68"/><circle cx="1507" cy="975" r="2.1" fill="#fff" opacity="0.69"/><circle cx="1151" cy="123" r="2.0" fill="#fff" opacity="0.33"/><circle cx="340" cy="5" r="1.8" fill="#fff" opacity="0.20"/><circle cx="1428" cy="612" r="1.1" fill="#fff" opacity="0.52"/><circle cx="1070" cy="617" r="1.3" fill="#fff" opacity="0.56"/><circle cx="851" cy="580" r="1.7" fill="#fff" opacity="0.37"/><circle cx="1339" cy="22" r="1.4" fill="#fff" opacity="0.65"/><circle cx="1047" cy="82" r="2.8" fill="#fff" opacity="0.26"/><circle cx="878" cy="39" r="0.9" fill="#fff" opacity="0.75"/><circle cx="552" cy="423" r="3.0" fill="#fff" opacity="0.69"/><circle cx="320" cy="152" r="2.8" fill="#fff" opacity="0.31"/><circle cx="1436" cy="567" r="2.3" fill="#fff" opacity="0.37"/><circle cx="939" cy="129" r="3.1" fill="#fff" opacity="0.68"/><circle cx="565" cy="252" r="1.1" fill="#fff" opacity="0.44"/><circle cx="1353" cy="21" r="1.3" fill="#fff" opacity="0.36"/><circle cx="151" cy="801" r="3.2" fill="#fff" opacity="0.40"/><circle cx="586" cy="89" r="2.3" fill="#fff" opacity="0.52"/><circle cx="1451" cy="504" r="2.1" fill="#fff" opacity="0.70"/><circle cx="251" cy="352" r="2.9" fill="#fff" opacity="0.76"/><circle cx="195" cy="288" r="1.6" fill="#fff" opacity="0.76"/><circle cx="1742" cy="876" r="1.9" fill="#fff" opacity="0.79"/><circle cx="357" cy="749" r="2.9" fill="#fff" opacity="0.50"/><circle cx="114" cy="700" r="1.1" fill="#fff" opacity="0.66"/><circle cx="50" cy="747" r="1.1" fill="#fff" opacity="0.19"/><circle cx="333" cy="382" r="2.1" fill="#fff" opacity="0.30"/><circle cx="521" cy="597" r="0.9" fill="#fff" opacity="0.27"/><circle cx="386" cy="194" r="1.0" fill="#fff" opacity="0.49"/><circle cx="39" cy="168" r="2.6" fill="#fff" opacity="0.29"/><circle cx="914" cy="69" r="2.2" fill="#fff" opacity="0.75"/><circle cx="1085" cy="800" r="2.6" fill="#fff" opacity="0.39"/><circle cx="510" cy="835" r="1.6" fill="#fff" opacity="0.32"/><circle cx="1421" cy="655" r="2.6" fill="#fff" opacity="0.67"/><circle cx="289" cy="931" r="1.6" fill="#fff" opacity="0.64"/><circle cx="578" cy="1031" r="2.1" fill="#fff" opacity="0.75"/><circle cx="1613" cy="490" r="2.9" fill="#fff" opacity="0.40"/><circle cx="1862" cy="66" r="1.6" fill="#fff" opacity="0.79"/><circle cx="1889" cy="971" r="1.7" fill="#fff" opacity="0.37"/><circle cx="1490" cy="307" r="2.1" fill="#fff" opacity="0.52"/><circle cx="588" cy="844" r="1.7" fill="#fff" opacity="0.54"/><circle cx="849" cy="183" r="1.8" fill="#fff" opacity="0.42"/><circle cx="1809" cy="725" r="2.7" fill="#fff" opacity="0.22"/><circle cx="716" cy="325" r="1.3" fill="#fff" opacity="0.68"/><circle cx="1875" cy="206" r="2.0" fill="#fff" opacity="0.25"/><circle cx="1547" cy="915" r="1.3" fill="#fff" opacity="0.23"/><circle cx="149" cy="1047" r="2.9" fill="#fff" opacity="0.19"/><circle cx="1504" cy="118" r="1.5" fill="#fff" opacity="0.62"/><circle cx="1260" cy="903" r="2.2" fill="#fff" opacity="0.52"/><circle cx="52" cy="477" r="1.1" fill="#fff" opacity="0.40"/><circle cx="144" cy="244" r="1.3" fill="#fff" opacity="0.53"/><circle cx="76" cy="871" r="1.3" fill="#fff" opacity="0.51"/><circle cx="1919" cy="304" r="1.6" fill="#fff" opacity="0.39"/><circle cx="705" cy="29" r="1.2" fill="#fff" opacity="0.53"/><circle cx="1391" cy="426" r="2.7" fill="#fff" opacity="0.37"/><circle cx="1556" cy="833" r="1.1" fill="#fff" opacity="0.34"/><circle cx="333" cy="79" r="0.9" fill="#fff" opacity="0.49"/><circle cx="231" cy="103" r="2.9" fill="#fff" opacity="0.43"/><circle cx="1684" cy="235" r="2.6" fill="#fff" opacity="0.27"/><circle cx="469" cy="514" r="1.5" fill="#fff" opacity="0.19"/><circle cx="1251" cy="872" r="1.4" fill="#fff" opacity="0.72"/><circle cx="684" cy="184" r="1.6" fill="#fff" opacity="0.49"/><circle cx="1740" cy="888" r="1.6" fill="#fff" opacity="0.34"/><circle cx="1050" cy="463" r="2.4" fill="#fff" opacity="0.36"/><circle cx="909" cy="154" r="2.0" fill="#fff" opacity="0.24"/><circle cx="762" cy="946" r="1.7" fill="#fff" opacity="0.73"/><circle cx="143" cy="809" r="2.0" fill="#fff" opacity="0.69"/><circle cx="828" cy="87" r="3.1" fill="#fff" opacity="0.20"/><circle cx="33" cy="62" r="1.5" fill="#fff" opacity="0.67"/><circle cx="1005" cy="358" r="1.1" fill="#fff" opacity="0.70"/><circle cx="295" cy="981" r="3.0" fill="#fff" opacity="0.68"/><circle cx="70" cy="516" r="1.3" fill="#fff" opacity="0.32"/><circle cx="1760" cy="762" r="1.8" fill="#fff" opacity="0.77"/><circle cx="8" cy="603" r="2.6" fill="#fff" opacity="0.75"/><circle cx="318" cy="684" r="2.5" fill="#fff" opacity="0.74"/><circle cx="423" cy="1033" r="2.5" fill="#fff" opacity="0.60"/><circle cx="1234" cy="352" r="1.1" fill="#fff" opacity="0.42"/><circle cx="899" cy="225" r="1.9" fill="#fff" opacity="0.66"/><circle cx="960" cy="560" r="760" fill="0,132,229" opacity="0.035"/><circle cx="960" cy="560" r="520" fill="0,132,229" opacity="0.045"/><circle cx="960" cy="560" r="320" fill="0,132,229" opacity="0.06"/><rect x="863" y="640" width="11" height="34" rx="5" fill="#fff" opacity="0.72"/><rect x="863" y="640" width="11" height="34" rx="5" fill="0,132,229" opacity="0.50"/><rect x="863" y="552" width="11" height="34" rx="5" fill="#fff" opacity="0.62"/><rect x="863" y="552" width="11" height="34" rx="5" fill="0,132,229" opacity="0.43"/><rect x="863" y="464" width="11" height="34" rx="5" fill="#fff" opacity="0.52"/><rect x="863" y="464" width="11" height="34" rx="5" fill="0,132,229" opacity="0.36"/><rect x="863" y="376" width="11" height="34" rx="5" fill="#fff" opacity="0.42"/><rect x="863" y="376" width="11" height="34" rx="5" fill="0,132,229" opacity="0.29"/><rect x="863" y="288" width="11" height="34" rx="5" fill="#fff" opacity="0.32"/><rect x="863" y="288" width="11" height="34" rx="5" fill="0,132,229" opacity="0.22"/><rect x="863" y="200" width="11" height="34" rx="5" fill="#fff" opacity="0.22"/><rect x="863" y="200" width="11" height="34" rx="5" fill="0,132,229" opacity="0.15"/><rect x="1047" y="640" width="11" height="34" rx="5" fill="#fff" opacity="0.72"/><rect x="1047" y="640" width="11" height="34" rx="5" fill="0,132,229" opacity="0.50"/><rect x="1047" y="552" width="11" height="34" rx="5" fill="#fff" opacity="0.62"/><rect x="1047" y="552" width="11" height="34" rx="5" fill="0,132,229" opacity="0.43"/><rect x="1047" y="464" width="11" height="34" rx="5" fill="#fff" opacity="0.52"/><rect x="1047" y="464" width="11" height="34" rx="5" fill="0,132,229" opacity="0.36"/><rect x="1047" y="376" width="11" height="34" rx="5" fill="#fff" opacity="0.42"/><rect x="1047" y="376" width="11" height="34" rx="5" fill="0,132,229" opacity="0.29"/><rect x="1047" y="288" width="11" height="34" rx="5" fill="#fff" opacity="0.32"/><rect x="1047" y="288" width="11" height="34" rx="5" fill="0,132,229" opacity="0.22"/><rect x="1047" y="200" width="11" height="34" rx="5" fill="#fff" opacity="0.22"/><rect x="1047" y="200" width="11" height="34" rx="5" fill="0,132,229" opacity="0.15"/><rect x="954" y="330" width="12" height="230" rx="6" fill="#fff" opacity=".55"/><rect x="954" y="330" width="12" height="230" rx="6" fill="0,132,229" opacity=".45"/><circle cx="1470" cy="268" r="230" fill="0,132,229" opacity="0.05"/><circle cx="1470" cy="268" r="170" fill="0,132,229" opacity="0.09"/><circle cx="1470" cy="268" r="118" fill="0,132,229" opacity="0.16"/><circle cx="1470" cy="268" r="72" fill="0,132,229" opacity="0.26"/><circle cx="1470" cy="268" r="40" fill="0,132,229" opacity="0.4"/><circle cx="1470" cy="268" r="17" fill="#fff" opacity=".92"/><path d="M1514 268L1582 268" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".45"/><path d="M1492 306L1526 365" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".45"/><path d="M1448 306L1414 365" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".45"/><path d="M1426 268L1358 268" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".45"/><path d="M1448 230L1414 171" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".45"/><path d="M1492 230L1526 171" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".45"/><g transform="translate(960 800) scale(1.85)"><path d="M0 -150L96 60L22 22L0 96L-22 22L-96 60Z" fill="rgba(0,132,229,0.98)"/><path d="M0 -150L0 96" stroke="#fff" stroke-width="3" opacity=".28"/><circle cx="0" cy="-28" r="15" fill="#fff" opacity=".9"/></g><rect x="954" y="960" width="13" height="210" rx="6" fill="0,132,229" opacity="0.50"/><rect x="954" y="970" width="13" height="178" rx="6" fill="0,132,229" opacity="0.42"/><rect x="954" y="980" width="13" height="146" rx="6" fill="0,132,229" opacity="0.34"/><rect x="954" y="990" width="13" height="114" rx="6" fill="0,132,229" opacity="0.26"/><rect x="954" y="1000" width="13" height="82" rx="6" fill="0,132,229" opacity="0.18"/></svg></div>
 <div class="gveil"></div>
+<div class="gtag"><i></i><b>太空射击</b><span>射击</span></div>
 <div class="hud"><div class="cell"><div class="k">得分</div><div class="v" id="score">0</div></div><div class="cell"><div class="k">生命</div><div class="v" id="life">3</div></div><div class="cell"><div class="k">最高</div><div class="v" id="best">0</div></div></div>
 <main class="stage gstage">
 <div class="panel ss"><canvas id="cv" width="360" height="440"></canvas></div>
@@ -490,6 +511,16 @@ var PS_SFX=(function(){
     document.addEventListener(ev,function once(){PS_SFX.unlock();document.removeEventListener(ev,once)},false);
   });
 })();
+/* 全屏光闪：消行、连五、胜利等关键时刻 */
+function PS_flash(a){
+  var d=document.createElement('div');
+  d.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:9;opacity:1;'
+   +'transition:opacity 300ms cubic-bezier(.16,1,.3,1);'
+   +'background:radial-gradient(circle at 50% 48%,rgba(206,228,255,'+(a||.22)+'),transparent 68%)';
+  document.body.appendChild(d);
+  requestAnimationFrame(function(){d.style.opacity='0'});
+  setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},380);
+}
 /* 进场 */
 requestAnimationFrame(function(){document.body.classList.add('ready')});
 /* 底部 Esc 提示：淡入后自动淡出，首次按键即隐藏 */
@@ -507,36 +538,72 @@ function hiSet(k,v){try{localStorage.setItem('gc_'+k,v)}catch(e){}}
 function setMsg(t){var m=document.getElementById('msg');if(m)m.textContent=t||''}
 
 
-var cv=document.getElementById('cv'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
-function fit(){var h=Math.min(Math.round(window.innerHeight-230),760),s=h/440;
- cv.width=Math.round(360*s);cv.height=Math.round(440*s);W=cv.width;H=cv.height}
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d'),W=480,H=600;
+function fit(){var aw=Math.min(window.innerWidth*.92,760),ah=Math.min(window.innerHeight-190,820);
+ var s=Math.min(ah/600,aw/480);cv.width=Math.round(480*s);cv.height=Math.round(600*s);W=cv.width;H=cv.height}
 fit();
-var ship,bullets,enemies,score=0,life=3,best=hiGet('shooter'),run=false,timer,tickC=0,lastShot=0;
-function start(){ship={x:W/2,y:H-40,w:34};bullets=[];enemies=[];score=0;life=3;tickC=0;run=true;
+var ship,bullets,enemies,parts=[],stars=[],score=0,life=3,best=hiGet('shooter'),run=false,timer,tickC=0,lastShot=0;
+for(var si=0;si<120;si++)stars.push({x:Math.random(),y:Math.random(),z:Math.random()});
+function boom(x,y,col){for(var i=0;i<16;i++){var a=Math.random()*6.2832,sp=.8+Math.random()*3.6;
+ parts.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:1,col:col})}}
+function start(){ship={x:W/2,y:H-46,w:34};bullets=[];enemies=[];parts=[];score=0;life=3;tickC=0;run=true;
  document.getElementById('score').textContent=0;document.getElementById('life').textContent=3;
  document.getElementById('best').textContent=best;document.getElementById('ov').hidden=true;clearInterval(timer);timer=setInterval(step,20);setMsg('')}
 function shoot(){if(!run)return;var n=Date.now();if(n-lastShot<85)return;lastShot=n;
  bullets.push({x:ship.x,y:ship.y-10,vy:-7});PS_SFX.shoot()}
 function step(){if(!run)return;tickC++;
- if(tickC%55===0)enemies.push({x:30+Math.random()*(W-60),y:-20,vy:1.6+Math.random()*1.2,r:14});
- bullets.forEach(function(b){b.y+=b.vy});bullets=bullets.filter(function(b){return b.y>-10});
- enemies.forEach(function(e){e.y+=e.vy});
+ if(tickC%55===0)enemies.push({x:34+Math.random()*(W-68),y:-24,vy:1.6+Math.random()*1.2,r:15,t:Math.random()*6});
+ bullets.forEach(function(b){b.y+=b.vy});bullets=bullets.filter(function(b){return b.y>-14});
+ enemies.forEach(function(e){e.y+=e.vy;e.t+=.055});
  for(var i=enemies.length-1;i>=0;i--){var e=enemies[i],hit=false;
   bullets.forEach(function(b){if(!hit&&Math.abs(b.x-e.x)<e.r&&Math.abs(b.y-e.y)<e.r){hit=true;b.y=-999;score+=10;PS_SFX.hit();
+   boom(e.x,e.y,'#ffb27a');
    document.getElementById('score').textContent=score;if(score>best){best=score;hiSet('shooter',best);document.getElementById('best').textContent=best}}});
   if(hit){enemies.splice(i,1);continue}
-  if(e.y>H+20){enemies.splice(i,1);life--;PS_SFX.boom();document.getElementById('life').textContent=life;
+  if(e.y>H+24){enemies.splice(i,1);life--;PS_SFX.boom();boom(e.x,H-10,'#ff5a48');document.getElementById('life').textContent=life;
    if(life<=0){run=false;clearInterval(timer);PS_SFX.lose();document.getElementById('ovp').textContent='得分 '+score;document.getElementById('ov').hidden=false;return}}}
+ parts.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vx*=.955;p.vy*=.955;p.l-=.026});
+ parts=parts.filter(function(p){return p.l>0});
  draw()}
-function draw(){ctx.fillStyle='#05060a';ctx.fillRect(0,0,W,H);
- ctx.fillStyle='rgba(255,255,255,.06)';for(var i=0;i<40;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1,1);
- ctx.fillStyle='#5e5ce6';ctx.beginPath();ctx.moveTo(ship.x,ship.y-16);ctx.lineTo(ship.x-16,ship.y+12);ctx.lineTo(ship.x+16,ship.y+12);ctx.closePath();ctx.fill();
- ctx.fillStyle='#ffcc00';bullets.forEach(function(b){ctx.fillRect(b.x-2,b.y-8,4,12)});
- enemies.forEach(function(e){ctx.fillStyle='#ff3b30';ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,7);ctx.fill();
-  ctx.fillStyle='#fff';ctx.fillRect(e.x-6,e.y-2,12,4)});
- ctx.fillStyle='#fff';ctx.font='11px sans-serif';ctx.fillText('← → 移动 · 空格开火',10,20)}
-document.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')ship.x=Math.max(18,ship.x-16);
- if(e.key==='ArrowRight')ship.x=Math.min(W-18,ship.x+16);if(e.key===' ')shoot()});
+function draw(){
+ var bg=ctx.createLinearGradient(0,0,0,H);
+ bg.addColorStop(0,'#05060d');bg.addColorStop(.58,'#070812');bg.addColorStop(1,'#04050a');
+ ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ for(var i=0;i<stars.length;i++){var s=stars[i];
+  s.y+=(0.0008+s.z*0.004);if(s.y>1){s.y=0;s.x=Math.random()}
+  var r=(s.z*1.6+0.4)*(W/480);
+  ctx.fillStyle='rgba(205,222,255,'+(0.08+s.z*0.62)+')';
+  ctx.fillRect(s.x*W,s.y*H,r,r)}
+ if(run){
+  ctx.save();ctx.shadowColor='rgba(255,214,10,.9)';ctx.shadowBlur=12;ctx.fillStyle='rgba(255,228,110,.96)';
+  bullets.forEach(function(b){ctx.fillRect(b.x-2,b.y-9,4,13)});ctx.restore();
+  enemies.forEach(function(e){
+   ctx.save();ctx.translate(e.x,e.y);ctx.rotate(e.t);
+   ctx.shadowColor='rgba(255,60,48,.7)';ctx.shadowBlur=15;
+   ctx.beginPath();ctx.moveTo(0,-e.r);ctx.lineTo(e.r,0);ctx.lineTo(0,e.r);ctx.lineTo(-e.r,0);ctx.closePath();
+   var eg=ctx.createLinearGradient(0,-e.r,0,e.r);eg.addColorStop(0,'#ff9583');eg.addColorStop(1,'#bf1b0e');
+   ctx.fillStyle=eg;ctx.fill();ctx.restore();
+   ctx.beginPath();ctx.arc(e.x,e.y,e.r*.26,0,7);ctx.fillStyle='rgba(255,244,214,.95)';ctx.fill()});
+  if(ship){
+   var f=1+Math.sin(performance.now()/62)*.22;
+   ctx.save();ctx.shadowColor='rgba(130,170,255,.9)';ctx.shadowBlur=18;
+   ctx.beginPath();ctx.moveTo(ship.x-5,ship.y+11);ctx.lineTo(ship.x+5,ship.y+11);
+   ctx.lineTo(ship.x,ship.y+11+14*f);ctx.closePath();ctx.fillStyle='rgba(150,190,255,.85)';ctx.fill();ctx.restore();
+   ctx.save();ctx.shadowColor='rgba(94,92,230,.95)';ctx.shadowBlur=20;
+   ctx.beginPath();ctx.moveTo(ship.x,ship.y-18);ctx.lineTo(ship.x-16,ship.y+13);
+   ctx.lineTo(ship.x,ship.y+6);ctx.lineTo(ship.x+16,ship.y+13);ctx.closePath();
+   var sg=ctx.createLinearGradient(ship.x,ship.y-18,ship.x,ship.y+13);
+   sg.addColorStop(0,'#b6c0ff');sg.addColorStop(.5,'#5e5ce6');sg.addColorStop(1,'#292873');
+   ctx.fillStyle=sg;ctx.fill();ctx.restore();
+   ctx.beginPath();ctx.arc(ship.x,ship.y-4,3.4,0,7);ctx.fillStyle='rgba(205,240,255,.95)';ctx.fill()}}
+ if(parts.length){
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  parts.forEach(function(p){ctx.globalAlpha=Math.max(0,p.l);ctx.fillStyle=p.col;
+   ctx.beginPath();ctx.arc(p.x,p.y,1.6+p.l*3.2,0,7);ctx.fill()});
+  ctx.restore();ctx.globalAlpha=1}}
+document.addEventListener('keydown',function(e){if(!ship)return;
+ if(e.key==='ArrowLeft')ship.x=Math.max(20,ship.x-18);
+ if(e.key==='ArrowRight')ship.x=Math.min(W-20,ship.x+18);if(e.key===' ')shoot()});
 cv.addEventListener('mousemove',function(e){var r=cv.getBoundingClientRect();ship.x=(e.clientX-r.left)/r.width*W});
 cv.addEventListener('touchmove',function(e){e.preventDefault();var r=cv.getBoundingClientRect();ship.x=(e.touches[0].clientX-r.left)/r.width*W;shoot()},{passive:false});
 window.addEventListener('resize',function(){var cx=ship.x/W;fit();ship.x=cx*W;if(run)draw()});

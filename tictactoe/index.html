@@ -171,11 +171,14 @@ main.stage{position:relative;z-index:1}
 /* ============ 全屏沉浸式游戏页 ============ */
 html,body{height:100%}
 body.gpage{background:#05060a;overflow:hidden;height:100dvh;max-height:100dvh}
-.gpage .gwall{position:fixed;inset:0;z-index:0;opacity:.42;filter:blur(3px) saturate(.92);
- transform:scale(1.04);animation:gwallIn 1400ms var(--ease) both}
-@keyframes gwallIn{from{opacity:0}to{opacity:.42}}
+/* 舞台光：用游戏主色在主体背后打一层极淡的光，画面不再漂在纯黑里 */
+body.gpage:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+ background:radial-gradient(56% 44% at 50% 47%,var(--accent),transparent 72%);opacity:.085}
+.gpage .gwall{position:fixed;inset:0;z-index:0;opacity:.32;filter:blur(6px) saturate(.86);
+ transform:scale(1.05);animation:gwallIn 1400ms var(--ease) both}
+@keyframes gwallIn{from{opacity:0}to{opacity:.32}}
 .gveil{position:fixed;inset:0;z-index:0;
- background:radial-gradient(118% 86% at 50% 46%,rgba(4,5,10,.32) 0%,rgba(3,3,6,.82) 62%,rgba(2,2,4,.96) 100%)}
+ background:radial-gradient(114% 84% at 50% 46%,rgba(4,5,10,.5) 0%,rgba(3,3,6,.89) 58%,rgba(2,2,4,.97) 100%)}
 .stage.gstage{position:relative;z-index:1;max-width:none;width:100%;margin:0;
  padding:clamp(46px,7vh,74px) 16px clamp(30px,5vh,54px);
  display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -185,12 +188,23 @@ body.gpage{background:#05060a;overflow:hidden;height:100dvh;max-height:100dvh}
 .gstage .panel{background:none;border:none;border-radius:0;box-shadow:none;backdrop-filter:none;
  -webkit-backdrop-filter:none;padding:0;display:flex;flex-direction:column;align-items:center;
  max-width:100%;max-height:100%}
+/* 左上游戏标识：像主机游戏的静默水印 */
+.gtag{position:fixed;top:clamp(12px,2vh,20px);left:clamp(14px,2vw,26px);z-index:6;pointer-events:none;
+ display:flex;align-items:center;gap:10px;animation:gtagIn 900ms var(--ease) 260ms both}
+@keyframes gtagIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.gtag i{width:2px;height:15px;border-radius:2px;background:var(--accent);opacity:.9;
+ box-shadow:0 0 12px var(--accent)}
+.gtag b{font-size:12.5px;font-weight:600;color:rgba(255,255,255,.86);letter-spacing:.005em}
+.gtag span{font-size:8.5px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.3);font-weight:600}
 /* HUD：极简浮层，右上角 */
 .hud{position:fixed;top:clamp(12px,2vh,20px);right:clamp(14px,2vw,26px);z-index:6;
  display:flex;gap:clamp(12px,2vw,22px);justify-content:flex-end;flex-wrap:wrap;
  margin:0;padding:0;pointer-events:none}
-.hud .cell{background:none;border:none;border-radius:0;padding:0;min-width:0;text-align:right;
- backdrop-filter:none;-webkit-backdrop-filter:none}
+.hud .cell{background:none;border:none;border-radius:0;padding:0 0 0 clamp(10px,1.7vw,20px);min-width:0;text-align:right;
+ position:relative;backdrop-filter:none;-webkit-backdrop-filter:none}
+.hud .cell:first-child{padding-left:0}
+.hud .cell+.cell:before{content:"";position:absolute;left:0;top:1px;bottom:1px;width:1px;
+ background:linear-gradient(180deg,transparent,rgba(255,255,255,.15),transparent)}
 .hud .cell .k{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.34);font-weight:600}
 .hud .cell .v{font-size:clamp(15px,1.6vw,19px);font-weight:600;margin-top:2px;color:#fff;letter-spacing:-.01em}
 .msg{position:fixed;left:50%;top:clamp(56px,9vh,86px);transform:translateX(-50%);z-index:7;
@@ -201,9 +215,14 @@ body.gpage{background:#05060a;overflow:hidden;height:100dvh;max-height:100dvh}
 .controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0;
  opacity:.9;transition:opacity 260ms var(--ease)}
 .controls:hover{opacity:1}
-.controls .btn{padding:9px 20px;font-size:12.5px;background:rgba(255,255,255,.09);
- border-color:rgba(255,255,255,.16);box-shadow:none;backdrop-filter:blur(10px);color:#eef4ff}
-.controls .btn:hover{background:rgba(255,255,255,.16);transform:none}
+.controls .btn{padding:10px 22px;font-size:12.5px;font-weight:550;border-radius:999px;
+ background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);color:#eef4ff;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 26px -14px rgba(0,0,0,.9);
+ transition:background 200ms var(--ease),border-color 200ms var(--ease),transform 160ms var(--ease)}
+.controls .btn:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.26);transform:translateY(-1px)}
+.controls .btn:active{transform:scale(.97)}
+.controls .btn.sec{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.11);color:rgba(255,255,255,.74)}
+.controls .btn.sec:hover{background:rgba(255,255,255,.09);color:#fff}
 /* 底部角落提示：几秒后自动淡出 */
 .ghint{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;
  font-size:11px;letter-spacing:.1em;color:rgba(255,255,255,.34);pointer-events:none;
@@ -228,12 +247,21 @@ body.gpage{background:#05060a;overflow:hidden;height:100dvh;max-height:100dvh}
 }
 
 
-.tt{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(430px,74vmin);margin:0 auto}
-.tt button{aspect-ratio:1;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:14px;font-size:clamp(38px,11vw,54px);
-font-weight:700;color:var(--ink);transition:background .15s,transform .1s}
-.tt button:hover{background:rgba(255,255,255,.11)}
-.tt button:active{transform:scale(.95)}
-.tt button.x{color:#0a84ff}.tt button.o{color:#ff3b30}
+.tt{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;width:min(430px,72vmin);margin:0 auto;position:relative}
+.tt button{aspect-ratio:1;background:linear-gradient(178deg,rgba(255,255,255,.075),rgba(255,255,255,.032));
+border:1px solid rgba(255,255,255,.085);border-radius:17px;display:flex;align-items:center;justify-content:center;padding:0;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 16px 36px -22px rgba(0,0,0,.95);
+transition:background 180ms var(--ease),border-color 180ms var(--ease),transform 130ms var(--ease)}
+.tt button:hover{background:linear-gradient(178deg,rgba(255,255,255,.13),rgba(255,255,255,.06));border-color:rgba(255,255,255,.2)}
+.tt button:active{transform:scale(.955)}
+.tt svg.mk{width:56%;height:56%;fill:none;stroke-width:8.5;stroke-linecap:round;stroke-linejoin:round}
+.tt .mk-x{stroke:#3d9bff;filter:drop-shadow(0 0 13px rgba(61,155,255,.5))}
+.tt .mk-o{stroke:#ff5a4d;filter:drop-shadow(0 0 13px rgba(255,90,77,.5))}
+@keyframes mkDraw{to{stroke-dashoffset:0}}
+.tt svg.mk.on path,.tt svg.mk.on circle{stroke-dasharray:220;stroke-dashoffset:220;animation:mkDraw 300ms cubic-bezier(.2,.8,.3,1) forwards}
+.tt svg.mk.on circle{animation-duration:360ms}
+.tt .winline{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;
+ filter:drop-shadow(0 0 12px rgba(255,255,255,.35))}
 .score{position:fixed;top:clamp(12px,2vh,20px);right:clamp(14px,2vw,26px);z-index:6;
  display:flex;justify-content:flex-end;gap:18px;margin:0;color:rgba(255,255,255,.4);font-size:10px;
  letter-spacing:.14em;text-transform:uppercase}
@@ -244,6 +272,7 @@ font-weight:700;color:var(--ink);transition:background .15s,transform .1s}
 <body class="gpage">
 <div class="gwall"><svg class="wp-art" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M807 81V999" stroke="#fff" stroke-width="6" opacity=".15"/><path d="M501 387H1419" stroke="#fff" stroke-width="6" opacity=".15"/><path d="M1113 81V999" stroke="#fff" stroke-width="6" opacity=".15"/><path d="M501 693H1419" stroke="#fff" stroke-width="6" opacity=".15"/><path d="M542 122l224 224M766 122l-224 224" stroke="rgba(255,59,48,1)" stroke-width="35" stroke-linecap="round" opacity="1.0"/><circle cx="960" cy="234" r="96" fill="none" stroke="#ffffff" stroke-width="28" opacity="0.55"/><path d="M1154 122l224 224M1378 122l-224 224" stroke="rgba(255,59,48,0.82)" stroke-width="35" stroke-linecap="round" opacity="1.0"/><circle cx="654" cy="846" r="96" fill="none" stroke="rgba(255,59,48,0.7)" stroke-width="28" opacity="1.0"/><path d="M848 734l224 224M1072 734l-224 224" stroke="#ffffff" stroke-width="35" stroke-linecap="round" opacity="0.42"/><circle cx="1266" cy="846" r="96" fill="none" stroke="rgba(255,59,48,1)" stroke-width="28" opacity="1.0"/><text x="960" y="1040" font-size="220" font-weight="800" text-anchor="middle" fill="#fff" opacity=".035" letter-spacing="-6" font-family="SF Pro Display,Helvetica Neue,sans-serif">TIC TAC TOE</text></svg></div>
 <div class="gveil"></div>
+<div class="gtag"><i></i><b>井字棋</b><span>对决</span></div>
 <div class="score"><span>你 <b id="sw">0</b></span><span>平 <b id="sd">0</b></span><span>AI <b id="sl">0</b></span></div>
 <main class="stage gstage">
 <div class="panel"><div class="tt" id="tt"></div></div>
@@ -499,6 +528,16 @@ var PS_SFX=(function(){
     document.addEventListener(ev,function once(){PS_SFX.unlock();document.removeEventListener(ev,once)},false);
   });
 })();
+/* 全屏光闪：消行、连五、胜利等关键时刻 */
+function PS_flash(a){
+  var d=document.createElement('div');
+  d.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:9;opacity:1;'
+   +'transition:opacity 300ms cubic-bezier(.16,1,.3,1);'
+   +'background:radial-gradient(circle at 50% 48%,rgba(206,228,255,'+(a||.22)+'),transparent 68%)';
+  document.body.appendChild(d);
+  requestAnimationFrame(function(){d.style.opacity='0'});
+  setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},380);
+}
 /* 进场 */
 requestAnimationFrame(function(){document.body.classList.add('ready')});
 /* 底部 Esc 提示：淡入后自动淡出，首次按键即隐藏 */
@@ -516,21 +555,39 @@ function hiSet(k,v){try{localStorage.setItem('gc_'+k,v)}catch(e){}}
 function setMsg(t){var m=document.getElementById('msg');if(m)m.textContent=t||''}
 
 
-var b,w=0,d=0,l=0,yourTurn=true,over=false;
+var b,w=0,d=0,l=0,yourTurn=true,over=false,lastMark=-1;
+var MKX='<svg class="mk mk-x" viewBox="0 0 100 100"><path d="M27 27L73 73"/><path d="M73 27L27 73"/></svg>';
+var MKO='<svg class="mk mk-o" viewBox="0 0 100 100"><circle cx="50" cy="50" r="24"/></svg>';
+function wLine(){var L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+ for(var k=0;k<L.length;k++){var l=L[k];if(b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[1]]===b[l[2]])return l}
+ return null}
 function render(){var tt=document.getElementById('tt');tt.innerHTML='';
- for(var i=0;i<9;i++){var btn=document.createElement('button');btn.textContent=b[i]||'';
-  if(b[i]==='X')btn.className='x';if(b[i]==='O')btn.className='o';
-  (function(k){btn.onclick=function(){play(k)}})(i);tt.appendChild(btn)}}
+ for(var i=0;i<9;i++){var btn=document.createElement('button');
+  if(b[i]==='X')btn.innerHTML=MKX;else if(b[i]==='O')btn.innerHTML=MKO;
+  var mk=btn.querySelector('.mk');if(mk&&i===lastMark)mk.classList.add('on');
+  (function(k){btn.onclick=function(){play(k)}})(i);tt.appendChild(btn)}
+ var l=wLine();
+ if(l){var ns='http://www.w3.org/2000/svg',a=l[0],z=l[2];
+  var sv=document.createElementNS(ns,'svg');sv.setAttribute('class','winline');
+  sv.setAttribute('viewBox','0 0 3 3');sv.setAttribute('preserveAspectRatio','none');
+  var ln=document.createElementNS(ns,'line');
+  ln.setAttribute('x1',a%3+.5);ln.setAttribute('y1',(a/3|0)+.5);
+  ln.setAttribute('x2',z%3+.5);ln.setAttribute('y2',(z/3|0)+.5);
+  ln.setAttribute('stroke',b[a]==='X'?'rgba(140,200,255,.95)':'rgba(255,150,140,.95)');
+  ln.setAttribute('stroke-width','5');ln.setAttribute('stroke-linecap','round');
+  ln.setAttribute('vector-effect','non-scaling-stroke');
+  sv.appendChild(ln);tt.appendChild(sv)}}
 function win(p){var L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
  return L.some(function(l){return l.every(function(i){return b[i]===p})})}
 function full(){return b.every(function(x){return x})}
-function finish(res){over=true;if(res==='X'){w++;setMsg('你赢了！');PS_SFX.win()}else if(res==='O'){l++;setMsg('AI 赢了');PS_SFX.lose()}else{d++;setMsg('平局');PS_SFX.mismatch()}
+function finish(res){over=true;if(res==='X'){w++;setMsg('你赢了！');PS_SFX.win();try{PS_flash(.3)}catch(e){}}
+ else if(res==='O'){l++;setMsg('AI 赢了');PS_SFX.lose()}else{d++;setMsg('平局');PS_SFX.mismatch()}
  document.getElementById('sw').textContent=w;document.getElementById('sl').textContent=l;document.getElementById('sd').textContent=d}
-function play(i){if(over||!yourTurn||b[i])return;b[i]='X';PS_SFX.place();render();
+function play(i){if(over||!yourTurn||b[i])return;b[i]='X';lastMark=i;PS_SFX.place();render();
  if(win('X'))return finish('X');if(full())return finish('D');yourTurn=false;setTimeout(ai,260)}
 function ai(){var best=2,move=-1;
  for(var i=0;i<9;i++){if(b[i])continue;b[i]='O';var s=mm(false,0);b[i]='';if(s<best){best=s;move=i}}
- if(move>=0){b[move]='O';PS_SFX.pop()}render();
+ if(move>=0){b[move]='O';lastMark=move;PS_SFX.pop()}render();
  if(win('O'))return finish('O');if(full())return finish('D');yourTurn=true;setMsg('轮到你了')}
 function mm(ismax,dep){var r=win('O')?-1:win('X')?1:full()?0:null;if(r!==null)return r;
  var best=ismax?-2:2;for(var i=0;i<9;i++){if(b[i])continue;b[i]=ismax?'X':'O';var s=mm(!ismax,dep+1);b[i]='';

@@ -171,11 +171,14 @@ main.stage{position:relative;z-index:1}
 /* ============ 全屏沉浸式游戏页 ============ */
 html,body{height:100%}
 body.gpage{background:#05060a;overflow:hidden;height:100dvh;max-height:100dvh}
-.gpage .gwall{position:fixed;inset:0;z-index:0;opacity:.42;filter:blur(3px) saturate(.92);
- transform:scale(1.04);animation:gwallIn 1400ms var(--ease) both}
-@keyframes gwallIn{from{opacity:0}to{opacity:.42}}
+/* 舞台光：用游戏主色在主体背后打一层极淡的光，画面不再漂在纯黑里 */
+body.gpage:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+ background:radial-gradient(56% 44% at 50% 47%,var(--accent),transparent 72%);opacity:.085}
+.gpage .gwall{position:fixed;inset:0;z-index:0;opacity:.32;filter:blur(6px) saturate(.86);
+ transform:scale(1.05);animation:gwallIn 1400ms var(--ease) both}
+@keyframes gwallIn{from{opacity:0}to{opacity:.32}}
 .gveil{position:fixed;inset:0;z-index:0;
- background:radial-gradient(118% 86% at 50% 46%,rgba(4,5,10,.32) 0%,rgba(3,3,6,.82) 62%,rgba(2,2,4,.96) 100%)}
+ background:radial-gradient(114% 84% at 50% 46%,rgba(4,5,10,.5) 0%,rgba(3,3,6,.89) 58%,rgba(2,2,4,.97) 100%)}
 .stage.gstage{position:relative;z-index:1;max-width:none;width:100%;margin:0;
  padding:clamp(46px,7vh,74px) 16px clamp(30px,5vh,54px);
  display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -185,12 +188,23 @@ body.gpage{background:#05060a;overflow:hidden;height:100dvh;max-height:100dvh}
 .gstage .panel{background:none;border:none;border-radius:0;box-shadow:none;backdrop-filter:none;
  -webkit-backdrop-filter:none;padding:0;display:flex;flex-direction:column;align-items:center;
  max-width:100%;max-height:100%}
+/* 左上游戏标识：像主机游戏的静默水印 */
+.gtag{position:fixed;top:clamp(12px,2vh,20px);left:clamp(14px,2vw,26px);z-index:6;pointer-events:none;
+ display:flex;align-items:center;gap:10px;animation:gtagIn 900ms var(--ease) 260ms both}
+@keyframes gtagIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.gtag i{width:2px;height:15px;border-radius:2px;background:var(--accent);opacity:.9;
+ box-shadow:0 0 12px var(--accent)}
+.gtag b{font-size:12.5px;font-weight:600;color:rgba(255,255,255,.86);letter-spacing:.005em}
+.gtag span{font-size:8.5px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.3);font-weight:600}
 /* HUD：极简浮层，右上角 */
 .hud{position:fixed;top:clamp(12px,2vh,20px);right:clamp(14px,2vw,26px);z-index:6;
  display:flex;gap:clamp(12px,2vw,22px);justify-content:flex-end;flex-wrap:wrap;
  margin:0;padding:0;pointer-events:none}
-.hud .cell{background:none;border:none;border-radius:0;padding:0;min-width:0;text-align:right;
- backdrop-filter:none;-webkit-backdrop-filter:none}
+.hud .cell{background:none;border:none;border-radius:0;padding:0 0 0 clamp(10px,1.7vw,20px);min-width:0;text-align:right;
+ position:relative;backdrop-filter:none;-webkit-backdrop-filter:none}
+.hud .cell:first-child{padding-left:0}
+.hud .cell+.cell:before{content:"";position:absolute;left:0;top:1px;bottom:1px;width:1px;
+ background:linear-gradient(180deg,transparent,rgba(255,255,255,.15),transparent)}
 .hud .cell .k{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.34);font-weight:600}
 .hud .cell .v{font-size:clamp(15px,1.6vw,19px);font-weight:600;margin-top:2px;color:#fff;letter-spacing:-.01em}
 .msg{position:fixed;left:50%;top:clamp(56px,9vh,86px);transform:translateX(-50%);z-index:7;
@@ -201,9 +215,14 @@ body.gpage{background:#05060a;overflow:hidden;height:100dvh;max-height:100dvh}
 .controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0;
  opacity:.9;transition:opacity 260ms var(--ease)}
 .controls:hover{opacity:1}
-.controls .btn{padding:9px 20px;font-size:12.5px;background:rgba(255,255,255,.09);
- border-color:rgba(255,255,255,.16);box-shadow:none;backdrop-filter:blur(10px);color:#eef4ff}
-.controls .btn:hover{background:rgba(255,255,255,.16);transform:none}
+.controls .btn{padding:10px 22px;font-size:12.5px;font-weight:550;border-radius:999px;
+ background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);color:#eef4ff;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 26px -14px rgba(0,0,0,.9);
+ transition:background 200ms var(--ease),border-color 200ms var(--ease),transform 160ms var(--ease)}
+.controls .btn:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.26);transform:translateY(-1px)}
+.controls .btn:active{transform:scale(.97)}
+.controls .btn.sec{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.11);color:rgba(255,255,255,.74)}
+.controls .btn.sec:hover{background:rgba(255,255,255,.09);color:#fff}
 /* 底部角落提示：几秒后自动淡出 */
 .ghint{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;
  font-size:11px;letter-spacing:.1em;color:rgba(255,255,255,.34);pointer-events:none;
@@ -236,22 +255,28 @@ display:grid;grid-template-columns:repeat(4,1fr)}
 .gcell .inner{width:100%;height:100%;border-radius:8px;background:rgba(255,255,255,.045);display:flex;align-items:center;justify-content:center;
 font-weight:700;font-size:clamp(18px,6vw,30px);color:#e8dccb;transition:background .15s,color .15s,transform .15s}
 .b2048:after{display:none}
-.v2{background:rgba(245,158,11,.16)!important;color:#f6e6cd}.v4{background:rgba(245,158,11,.26)!important;color:#fdf2e0}
-.v8{background:#f2b179!important;color:#fff}.v16{background:#f59563!important;color:#fff}
-.v32{background:#f67c5f!important;color:#fff}.v64{background:#f65e3b!important;color:#fff}
-.v128{background:#edcf72!important;color:#fff;font-size:clamp(15px,5vw,26px)}
-.v256{background:#edcc61!important;color:#fff;font-size:clamp(15px,5vw,26px)}
-.v512{background:#edc850!important;color:#fff;font-size:clamp(15px,5vw,26px)}
-.v1024{background:#edc53f!important;color:#fff;font-size:clamp(13px,4.5vw,22px)}
-.v2048{background:#edc22e!important;color:#fff;font-size:clamp(13px,4.5vw,22px)}
-.keys{color:var(--ink3);opacity:.7;font-size:11.5px;text-align:center;margin-top:14px}
-.key{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin:0 1px;background:rgba(255,255,255,.07)}
+.v2{background:rgba(233,221,204,.17)!important;color:#ece0cc}.v4{background:rgba(233,221,204,.27)!important;color:#f7eddc}
+.v8{background:#db9f5c!important;color:#2a1a08}.v16{background:#d98750!important;color:#fff}
+.v32{background:#d96c3c!important;color:#fff}.v64{background:#cc4e25!important;color:#fff}
+.v128{background:#d9b556!important;color:#fff;font-size:clamp(15px,5vw,26px)}
+.v256{background:#d4ab48!important;color:#fff;font-size:clamp(15px,5vw,26px)}
+.v512{background:#cea038!important;color:#fff;font-size:clamp(15px,5vw,26px)}
+.v1024{background:#c8922a!important;color:#fff;font-size:clamp(13px,4.5vw,22px);box-shadow:0 0 18px rgba(212,160,60,.45)}
+.v2048{background:#c58a22!important;color:#fff;font-size:clamp(13px,4.5vw,22px);box-shadow:0 0 26px rgba(228,178,80,.6)}
+@keyframes tilePop{0%{transform:scale(1)}42%{transform:scale(1.17)}100%{transform:scale(1)}}
+@keyframes tileIn{0%{opacity:0;transform:scale(.45)}70%{opacity:1}100%{transform:scale(1)}}
+.gcell .inner.pop{animation:tilePop 200ms cubic-bezier(.2,.9,.3,1)}
+.gcell .inner.new{animation:tileIn 180ms cubic-bezier(.2,.9,.3,1)}
+.gcell .inner.pop.v2048,.gcell .inner.pop.v1024{box-shadow:0 0 22px rgba(237,194,46,.5)}
+.keys{color:var(--ink3);opacity:.42;font-size:10.5px;text-align:center;margin-top:13px;letter-spacing:.02em}
+.key{display:inline-block;border:1px solid rgba(255,255,255,.1);border-radius:4px;padding:0 5px;margin:0 1px;background:rgba(255,255,255,.04)}
 
 </style>
 </head>
 <body class="gpage">
 <div class="gwall"><svg class="wp-art" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="translate(960 540) rotate(-9) scale(1.3) translate(-960 -540)"><rect x="541" y="121" width="196" height="196" rx="16" fill="rgba(245,158,11,0.102)"/><text x="639" y="238" font-size="56" font-weight="700" text-anchor="middle" fill="#fff" opacity="0.55" font-family="SF Pro Display,Helvetica Neue,sans-serif">2</text><rect x="755" y="121" width="196" height="196" rx="16" fill="#fff" opacity=".035"/><rect x="969" y="121" width="196" height="196" rx="16" fill="rgba(245,158,11,0.105)"/><text x="1067" y="238" font-size="56" font-weight="700" text-anchor="middle" fill="#fff" opacity="0.55" font-family="SF Pro Display,Helvetica Neue,sans-serif">4</text><rect x="1183" y="121" width="196" height="196" rx="16" fill="rgba(245,158,11,0.11)"/><text x="1281" y="238" font-size="56" font-weight="700" text-anchor="middle" fill="#fff" opacity="0.55" font-family="SF Pro Display,Helvetica Neue,sans-serif">8</text><rect x="541" y="335" width="196" height="196" rx="16" fill="#fff" opacity=".035"/><rect x="755" y="335" width="196" height="196" rx="16" fill="rgba(245,158,11,0.12)"/><text x="853" y="452" font-size="57" font-weight="700" text-anchor="middle" fill="#fff" opacity="0.55" font-family="SF Pro Display,Helvetica Neue,sans-serif">16</text><rect x="969" y="335" width="196" height="196" rx="16" fill="rgba(245,158,11,0.102)"/><text x="1067" y="452" font-size="56" font-weight="700" text-anchor="middle" fill="#fff" opacity="0.55" font-family="SF Pro Display,Helvetica Neue,sans-serif">2</text><rect x="1183" y="335" width="196" height="196" rx="16" fill="#fff" opacity=".035"/><rect x="541" y="549" width="196" height="196" rx="16" fill="rgba(245,158,11,0.139)"/><text x="639" y="667" font-size="58" font-weight="700" text-anchor="middle" fill="#fff" opacity="0.56" font-family="SF Pro Display,Helvetica Neue,sans-serif">32</text><rect x="755" y="549" width="196" height="196" rx="16" fill="rgba(245,158,11,0.105)"/><text x="853" y="666" font-size="56" font-weight="700" text-anchor="middle" fill="#fff" opacity="0.55" font-family="SF Pro Display,Helvetica Neue,sans-serif">4</text><rect x="969" y="549" width="196" height="196" rx="16" fill="#fff" opacity=".035"/><rect x="1183" y="549" width="196" height="196" rx="16" fill="rgba(245,158,11,0.178)"/><text x="1281" y="668" font-size="61" font-weight="700" text-anchor="middle" fill="#fff" opacity="0.58" font-family="SF Pro Display,Helvetica Neue,sans-serif">64</text><rect x="541" y="763" width="196" height="196" rx="16" fill="rgba(245,158,11,0.11)"/><text x="639" y="880" font-size="56" font-weight="700" text-anchor="middle" fill="#fff" opacity="0.55" font-family="SF Pro Display,Helvetica Neue,sans-serif">8</text><rect x="755" y="763" width="196" height="196" rx="16" fill="rgba(245,158,11,0.256)"/><text x="853" y="883" font-size="66" font-weight="700" text-anchor="middle" fill="#fff" opacity="0.62" font-family="SF Pro Display,Helvetica Neue,sans-serif">128</text><rect x="969" y="763" width="196" height="196" rx="16" fill="rgba(245,158,11,0.102)"/><text x="1067" y="880" font-size="56" font-weight="700" text-anchor="middle" fill="#fff" opacity="0.55" font-family="SF Pro Display,Helvetica Neue,sans-serif">2</text><rect x="1183" y="763" width="196" height="196" rx="16" fill="rgba(245,158,11,0.724)"/><text x="1281" y="894" font-size="98" font-weight="700" text-anchor="middle" fill="#fff" opacity="0.83" font-family="SF Pro Display,Helvetica Neue,sans-serif">512</text></g></svg></div>
 <div class="gveil"></div>
+<div class="gtag"><i></i><b>2048</b><span>益智</span></div>
 <div class="hud"><div class="cell"><div class="k">分数</div><div class="v" id="score">0</div></div><div class="cell"><div class="k">最高</div><div class="v" id="best">0</div></div></div>
 <main class="stage gstage">
 <div class="panel"><div class="b2048" id="board"></div><div class="keys"><span class="key">↑</span><span class="key">↓</span><span class="key">←</span><span class="key">→</span> 或 <span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> · 手机可直接滑动</div></div>
@@ -507,6 +532,16 @@ var PS_SFX=(function(){
     document.addEventListener(ev,function once(){PS_SFX.unlock();document.removeEventListener(ev,once)},false);
   });
 })();
+/* 全屏光闪：消行、连五、胜利等关键时刻 */
+function PS_flash(a){
+  var d=document.createElement('div');
+  d.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:9;opacity:1;'
+   +'transition:opacity 300ms cubic-bezier(.16,1,.3,1);'
+   +'background:radial-gradient(circle at 50% 48%,rgba(206,228,255,'+(a||.22)+'),transparent 68%)';
+  document.body.appendChild(d);
+  requestAnimationFrame(function(){d.style.opacity='0'});
+  setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},380);
+}
 /* 进场 */
 requestAnimationFrame(function(){document.body.classList.add('ready')});
 /* 底部 Esc 提示：淡入后自动淡出，首次按键即隐藏 */
@@ -524,21 +559,31 @@ function hiSet(k,v){try{localStorage.setItem('gc_'+k,v)}catch(e){}}
 function setMsg(t){var m=document.getElementById('msg');if(m)m.textContent=t||''}
 
 
-var S,score,best=hiGet('2048'),prev=null;
+var S,score,best=hiGet('2048'),prev=null,FRESH={},POP={};
 function empty(){return Array.from({length:4},()=>[0,0,0,0])}
 function spawn(g){var f=[];for(var i=0;i<4;i++)for(var j=0;j<4;j++)if(!g[i][j])f.push([i,j]);
- if(!f.length)return;var c=f[Math.random()*f.length|0];g[c[0]][c[1]]=Math.random()<.9?2:4}
+ if(!f.length)return null;var c=f[Math.random()*f.length|0];g[c[0]][c[1]]=Math.random()<.9?2:4;return c[0]+'-'+c[1]}
 function clone(g){return g.map(function(r){return r.slice()})}
-function lineMove(line){var a=line.filter(function(x){return x>0}),out=[],got=0;
- for(var i=0;i<a.length;i++){if(i+1<a.length&&a[i]===a[i+1]){out.push(a[i]*2);got+=a[i]*2;i++}else out.push(a[i])}
- while(out.length<4)out.push(0);return {v:out,gain:got}}
-function move(dir){if(!S)return;var g=clone(S.grid),gain=0,changed=false;
- for(var k=0;k<4;k++){var idx=[0,1,2,3];if(dir==='left'||dir==='right'){var l=[];for(var i=0;i<4;i++)l.push(g[k][dir==='left'?i:3-i]);
-  var r=lineMove(l),nv=[];for(var i=0;i<4;i++)nv[dir==='left'?i:3-i]=r.v[i];
-  }else{var l2=[];for(var i=0;i<4;i++)l2.push(g[dir==='up'?i:3-i][k]);
-   var r2=lineMove(l2);for(var i=0;i<4;i++)g[dir==='up'?i:3-i][k]=r2.v[i];gain+=r2.gain;continue}
-  for(var i=0;i<4;i++)if(g[k][i]!==nv[i])changed=true;for(var i=0;i<4;i++)g[k][i]=nv[i];gain+=r.gain}
- if(!changed)return;prev={grid:clone(S.grid),score:score};S.grid=g;score+=gain;spawn(S.grid);draw();
+function lineMove(line){var a=line.filter(function(x){return x>0}),out=[],got=0,mg=[];
+ for(var i=0;i<a.length;i++){if(i+1<a.length&&a[i]===a[i+1]){out.push(a[i]*2);got+=a[i]*2;mg.push(out.length-1);i++}else out.push(a[i])}
+ while(out.length<4)out.push(0);return {v:out,gain:got,merged:mg}}
+function move(dir){
+ if(!S)return;
+ var g=clone(S.grid),gain=0,changed=false;POP={};
+ for(var k=0;k<4;k++){
+  var line=[],pos=[];
+  for(var i=0;i<4;i++){
+   var p=dir==='left'?[k,i]:dir==='right'?[k,3-i]:dir==='up'?[i,k]:[3-i,k];
+   pos.push(p);line.push(g[p[0]][p[1]]);
+  }
+  var r=lineMove(line);
+  for(var i=0;i<4;i++){var q=pos[i];if(g[q[0]][q[1]]!==r.v[i])changed=true;g[q[0]][q[1]]=r.v[i]}
+  for(var m=0;m<r.merged.length;m++){var mp=pos[r.merged[m]];POP[mp[0]+'-'+mp[1]]=1}
+  gain+=r.gain;
+ }
+ if(!changed)return;
+ prev={grid:clone(S.grid),score:score};S.grid=g;score+=gain;
+ FRESH={};var np=spawn(S.grid);if(np)FRESH[np]=1;draw();
  if(gain>0){setMsg('+'+gain);PS_SFX.merge(gain)}else PS_SFX.place();
  if(score>best){best=score;hiSet('2048',best)}
  document.getElementById('score').textContent=score;document.getElementById('best').textContent=best;
@@ -547,9 +592,11 @@ function canMove(){for(var i=0;i<4;i++)for(var j=0;j<4;j++){var v=S.grid[i][j];i
  if(i<3&&S.grid[i+1][j]===v)return true;if(j<3&&S.grid[i][j+1]===v)return true}return false}
 function draw(){var b=document.getElementById('board');b.innerHTML='';
  for(var i=0;i<16;i++){var c=document.createElement('div');c.className='gcell';
-  var v=S.grid[i/4|0][i%4],inner=document.createElement('div');inner.className='inner'+(v?' v'+v:'');
+  var ri=i/4|0,rj=i%4,v=S.grid[ri][rj],inner=document.createElement('div'),ky=ri+'-'+rj;
+  inner.className='inner'+(v?' v'+v:'')+(POP[ky]?' pop':'')+(FRESH[ky]?' new':'');
   inner.textContent=v||'';c.appendChild(inner);b.appendChild(c)}}
-function newGame(){S={grid:empty()};score=0;spawn(S.grid);spawn(S.grid);prev=null;setMsg('');
+function newGame(){S={grid:empty()};score=0;FRESH={};POP={};
+ var a=spawn(S.grid),a2=spawn(S.grid);if(a)FRESH[a]=1;if(a2)FRESH[a2]=1;prev=null;setMsg('');
  document.getElementById('ov').hidden=true;document.getElementById('score').textContent=0;draw();document.getElementById('best').textContent=best}
 function undo(){if(!prev)return setMsg('没有可撤销的步骤');S.grid=prev.grid;score=prev.score;prev=null;PS_SFX.back();
  document.getElementById('score').textContent=score;setMsg('已撤销');draw()}

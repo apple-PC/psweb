@@ -171,11 +171,14 @@ main.stage{position:relative;z-index:1}
 /* ============ 全屏沉浸式游戏页 ============ */
 html,body{height:100%}
 body.gpage{background:#05060a;overflow:hidden;height:100dvh;max-height:100dvh}
-.gpage .gwall{position:fixed;inset:0;z-index:0;opacity:.42;filter:blur(3px) saturate(.92);
- transform:scale(1.04);animation:gwallIn 1400ms var(--ease) both}
-@keyframes gwallIn{from{opacity:0}to{opacity:.42}}
+/* 舞台光：用游戏主色在主体背后打一层极淡的光，画面不再漂在纯黑里 */
+body.gpage:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+ background:radial-gradient(56% 44% at 50% 47%,var(--accent),transparent 72%);opacity:.085}
+.gpage .gwall{position:fixed;inset:0;z-index:0;opacity:.32;filter:blur(6px) saturate(.86);
+ transform:scale(1.05);animation:gwallIn 1400ms var(--ease) both}
+@keyframes gwallIn{from{opacity:0}to{opacity:.32}}
 .gveil{position:fixed;inset:0;z-index:0;
- background:radial-gradient(118% 86% at 50% 46%,rgba(4,5,10,.32) 0%,rgba(3,3,6,.82) 62%,rgba(2,2,4,.96) 100%)}
+ background:radial-gradient(114% 84% at 50% 46%,rgba(4,5,10,.5) 0%,rgba(3,3,6,.89) 58%,rgba(2,2,4,.97) 100%)}
 .stage.gstage{position:relative;z-index:1;max-width:none;width:100%;margin:0;
  padding:clamp(46px,7vh,74px) 16px clamp(30px,5vh,54px);
  display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -185,12 +188,23 @@ body.gpage{background:#05060a;overflow:hidden;height:100dvh;max-height:100dvh}
 .gstage .panel{background:none;border:none;border-radius:0;box-shadow:none;backdrop-filter:none;
  -webkit-backdrop-filter:none;padding:0;display:flex;flex-direction:column;align-items:center;
  max-width:100%;max-height:100%}
+/* 左上游戏标识：像主机游戏的静默水印 */
+.gtag{position:fixed;top:clamp(12px,2vh,20px);left:clamp(14px,2vw,26px);z-index:6;pointer-events:none;
+ display:flex;align-items:center;gap:10px;animation:gtagIn 900ms var(--ease) 260ms both}
+@keyframes gtagIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.gtag i{width:2px;height:15px;border-radius:2px;background:var(--accent);opacity:.9;
+ box-shadow:0 0 12px var(--accent)}
+.gtag b{font-size:12.5px;font-weight:600;color:rgba(255,255,255,.86);letter-spacing:.005em}
+.gtag span{font-size:8.5px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.3);font-weight:600}
 /* HUD：极简浮层，右上角 */
 .hud{position:fixed;top:clamp(12px,2vh,20px);right:clamp(14px,2vw,26px);z-index:6;
  display:flex;gap:clamp(12px,2vw,22px);justify-content:flex-end;flex-wrap:wrap;
  margin:0;padding:0;pointer-events:none}
-.hud .cell{background:none;border:none;border-radius:0;padding:0;min-width:0;text-align:right;
- backdrop-filter:none;-webkit-backdrop-filter:none}
+.hud .cell{background:none;border:none;border-radius:0;padding:0 0 0 clamp(10px,1.7vw,20px);min-width:0;text-align:right;
+ position:relative;backdrop-filter:none;-webkit-backdrop-filter:none}
+.hud .cell:first-child{padding-left:0}
+.hud .cell+.cell:before{content:"";position:absolute;left:0;top:1px;bottom:1px;width:1px;
+ background:linear-gradient(180deg,transparent,rgba(255,255,255,.15),transparent)}
 .hud .cell .k{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.34);font-weight:600}
 .hud .cell .v{font-size:clamp(15px,1.6vw,19px);font-weight:600;margin-top:2px;color:#fff;letter-spacing:-.01em}
 .msg{position:fixed;left:50%;top:clamp(56px,9vh,86px);transform:translateX(-50%);z-index:7;
@@ -201,9 +215,14 @@ body.gpage{background:#05060a;overflow:hidden;height:100dvh;max-height:100dvh}
 .controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0;
  opacity:.9;transition:opacity 260ms var(--ease)}
 .controls:hover{opacity:1}
-.controls .btn{padding:9px 20px;font-size:12.5px;background:rgba(255,255,255,.09);
- border-color:rgba(255,255,255,.16);box-shadow:none;backdrop-filter:blur(10px);color:#eef4ff}
-.controls .btn:hover{background:rgba(255,255,255,.16);transform:none}
+.controls .btn{padding:10px 22px;font-size:12.5px;font-weight:550;border-radius:999px;
+ background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);color:#eef4ff;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 26px -14px rgba(0,0,0,.9);
+ transition:background 200ms var(--ease),border-color 200ms var(--ease),transform 160ms var(--ease)}
+.controls .btn:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.26);transform:translateY(-1px)}
+.controls .btn:active{transform:scale(.97)}
+.controls .btn.sec{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.11);color:rgba(255,255,255,.74)}
+.controls .btn.sec:hover{background:rgba(255,255,255,.09);color:#fff}
 /* 底部角落提示：几秒后自动淡出 */
 .ghint{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;
  font-size:11px;letter-spacing:.1em;color:rgba(255,255,255,.34);pointer-events:none;
@@ -228,24 +247,46 @@ body.gpage{background:#05060a;overflow:hidden;height:100dvh;max-height:100dvh}
 }
 
 
-.mboard{display:grid;gap:3px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);padding:8px;
-border-radius:14px;width:max-content;margin:0 auto;max-width:96vw;box-shadow:0 34px 90px -40px rgba(0,0,0,.95)}
-.mcell{width:var(--mc);height:var(--mc);background:rgba(255,255,255,.085);border-radius:5px;
-display:flex;align-items:center;justify-content:center;font-weight:700;font-size:calc(var(--mc)*.52);
-user-select:none;transition:background .1s;color:#e8eefc}
-.mcell:hover{background:rgba(255,255,255,.15)}
-.mcell.open{background:rgba(255,255,255,.025)}
-.mcell.flag{background:rgba(255,159,10,.22)}
-.mcell.mine{background:rgba(255,59,48,.3)}
-:root{--mc:clamp(30px,6.2vmin,54px)}
-@media(max-height:620px){:root{--mc:clamp(26px,5.4vmin,40px)}}
-.n1{color:#4da3ff}.n2{color:#3fd47a}.n3{color:#ff6b60}.n4{color:#9b98ff}.n5{color:#ffa53d}.n6{color:#43c9de}.n7{color:#f2f6ff}.n8{color:#a8b0bd}
+.mboard{display:grid;gap:3px;background:linear-gradient(168deg,rgba(30,32,40,.9),rgba(12,13,17,.94));
+border:1px solid rgba(255,255,255,.07);padding:9px;border-radius:16px;
+margin:0 auto;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 40px 100px -46px rgba(0,0,0,.98)}
+.mcell{width:auto;height:auto;aspect-ratio:1;border-radius:4px;position:relative;
+background:linear-gradient(180deg,rgba(255,255,255,.115),rgba(255,255,255,.06));
+box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.3);
+display:flex;align-items:center;justify-content:center;font-weight:700;
+font-size:clamp(12px,4vw,25px);
+user-select:none;color:#e8eefc;transition:background 120ms var(--ease),transform 110ms var(--ease),box-shadow 120ms}
+.mcell:hover{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.12));
+box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 -1px 0 rgba(0,0,0,.3),0 0 16px rgba(160,200,255,.16)}
+.mcell:active{transform:scale(.94)}
+.mcell.open{background:rgba(255,255,255,.018);box-shadow:inset 0 2px 6px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,255,255,.03)}
+.mcell.open:hover{background:rgba(255,255,255,.035)}
+.mcell.flag{background:linear-gradient(180deg,rgba(255,159,10,.3),rgba(255,159,10,.16));box-shadow:inset 0 1px 0 rgba(255,190,90,.3)}
+.mcell.flag:before{content:"";position:relative;z-index:1;width:0;height:0;margin-right:.05em;
+ border-left:.62em solid #ffb03a;
+ border-top:.33em solid transparent;
+ border-bottom:.33em solid transparent;
+ filter:drop-shadow(0 0 7px rgba(255,159,10,.6))}
+.mcell.flag:after{content:"";position:absolute;left:calc(50% - .3em);top:24%;width:1.5px;
+ height:52%;background:rgba(255,214,150,.55);border-radius:1px}
+.mcell.mine{background:radial-gradient(circle at 50% 46%,#26262b 0 24%,#ff5a44 25% 32%,rgba(255,60,48,.22) 33% 100%);
+box-shadow:0 0 22px rgba(255,60,48,.4),inset 0 0 12px rgba(0,0,0,.6)}
+.mcell.boom{animation:boomCell 420ms var(--ease)}
+@keyframes boomCell{0%{transform:scale(1)}30%{transform:scale(1.18);filter:brightness(2.2)}100%{transform:scale(1);filter:none}}
+@keyframes cellPop{0%{transform:scale(.82);opacity:.4}100%{transform:scale(1);opacity:1}}
+.mcell.pop{animation:cellPop 170ms var(--ease) both}
+.shake{animation:shakeStage 430ms var(--ease)}
+@keyframes shakeStage{10%,90%{transform:translate(-2px,0)}20%,80%{transform:translate(4px,0)}
+ 30%,50%,70%{transform:translate(-6px,0)}40%,60%{transform:translate(6px,0)}}
+.n1{color:#5cabff}.n2{color:#3fd47a}.n3{color:#ff7a6e}.n4{color:#a8a5ff}.n5{color:#ffab4d}.n6{color:#4fd2e6}.n7{color:#f6f9ff}.n8{color:#b6bdc9}
 
 </style>
 </head>
 <body class="gpage">
 <div class="gwall"><svg class="wp-art" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="276" y="101" width="96" height="96" rx="10" fill="rgba(10,132,255,0.068)"/><rect x="382" y="101" width="96" height="96" rx="10" fill="rgba(10,132,255,0.056)"/><rect x="488" y="101" width="96" height="96" rx="10" fill="rgba(10,132,255,0.091)"/><rect x="594" y="101" width="96" height="96" rx="10" fill="rgba(10,132,255,0.05)"/><rect x="700" y="101" width="96" height="96" rx="10" fill="rgba(10,132,255,0.083)"/><rect x="806" y="101" width="96" height="96" rx="10" fill="rgba(10,132,255,0.071)"/><rect x="912" y="101" width="96" height="96" rx="10" fill="rgba(10,132,255,0.049)"/><rect x="1018" y="101" width="96" height="96" rx="10" fill="rgba(10,132,255,0.081)"/><rect x="1124" y="101" width="96" height="96" rx="10" fill="rgba(10,132,255,0.048)"/><rect x="1230" y="101" width="96" height="96" rx="10" fill="rgba(10,132,255,0.075)"/><rect x="1336" y="101" width="96" height="96" rx="10" fill="rgba(10,132,255,0.05)"/><rect x="1442" y="101" width="96" height="96" rx="10" fill="rgba(10,132,255,0.051)"/><rect x="1548" y="101" width="96" height="96" rx="10" fill="rgba(10,132,255,0.075)"/><rect x="276" y="207" width="96" height="96" rx="10" fill="rgba(10,132,255,0.103)"/><rect x="382" y="207" width="96" height="96" rx="10" fill="rgba(10,132,255,0.054)"/><rect x="488" y="207" width="96" height="96" rx="10" fill="rgba(10,132,255,0.061)"/><rect x="594" y="207" width="96" height="96" rx="10" fill="rgba(10,132,255,0.089)"/><rect x="700" y="207" width="96" height="96" rx="10" fill="rgba(10,132,255,0.111)"/><rect x="806" y="207" width="96" height="96" rx="10" fill="rgba(10,132,255,0.085)"/><rect x="912" y="207" width="96" height="96" rx="10" fill="rgba(10,132,255,0.073)"/><rect x="1018" y="207" width="96" height="96" rx="10" fill="#fff" opacity=".10"/><text x="1066" y="271" font-size="46" font-weight="600" text-anchor="middle" fill="10,132,255" opacity=".62">2</text><rect x="1124" y="207" width="96" height="96" rx="10" fill="rgba(10,132,255,0.048)"/><rect x="1230" y="207" width="96" height="96" rx="10" fill="rgba(10,132,255,0.105)"/><rect x="1336" y="207" width="96" height="96" rx="10" fill="rgba(10,132,255,0.065)"/><rect x="1442" y="207" width="96" height="96" rx="10" fill="rgba(10,132,255,0.055)"/><rect x="1548" y="207" width="96" height="96" rx="10" fill="rgba(10,132,255,0.053)"/><rect x="276" y="313" width="96" height="96" rx="10" fill="rgba(10,132,255,0.067)"/><rect x="382" y="313" width="96" height="96" rx="10" fill="rgba(10,132,255,0.102)"/><rect x="488" y="313" width="96" height="96" rx="10" fill="rgba(10,132,255,0.058)"/><rect x="594" y="313" width="96" height="96" rx="10" fill="#fff" opacity=".10"/><text x="642" y="377" font-size="46" font-weight="600" text-anchor="middle" fill="10,132,255" opacity=".62">2</text><rect x="700" y="313" width="96" height="96" rx="10" fill="#fff" opacity=".10"/><text x="748" y="377" font-size="46" font-weight="600" text-anchor="middle" fill="10,132,255" opacity=".62">3</text><rect x="806" y="313" width="96" height="96" rx="10" fill="rgba(10,132,255,0.052)"/><rect x="912" y="313" width="96" height="96" rx="10" fill="rgba(10,132,255,0.095)"/><rect x="1018" y="313" width="96" height="96" rx="10" fill="rgba(10,132,255,0.085)"/><rect x="1124" y="313" width="96" height="96" rx="10" fill="rgba(10,132,255,0.088)"/><rect x="1230" y="313" width="96" height="96" rx="10" fill="#fff" opacity=".10"/><text x="1278" y="377" font-size="46" font-weight="600" text-anchor="middle" fill="10,132,255" opacity=".62">4</text><rect x="1336" y="313" width="96" height="96" rx="10" fill="rgba(10,132,255,0.093)"/><rect x="1442" y="313" width="96" height="96" rx="10" fill="rgba(10,132,255,0.075)"/><rect x="1548" y="313" width="96" height="96" rx="10" fill="rgba(10,132,255,0.067)"/><rect x="276" y="419" width="96" height="96" rx="10" fill="rgba(10,132,255,0.086)"/><rect x="382" y="419" width="96" height="96" rx="10" fill="rgba(10,132,255,0.077)"/><rect x="488" y="419" width="96" height="96" rx="10" fill="rgba(10,132,255,0.066)"/><rect x="594" y="419" width="96" height="96" rx="10" fill="rgba(10,132,255,0.101)"/><rect x="700" y="419" width="96" height="96" rx="10" fill="#fff" opacity=".10"/><text x="748" y="483" font-size="46" font-weight="600" text-anchor="middle" fill="10,132,255" opacity=".62">2</text><rect x="806" y="419" width="96" height="96" rx="10" fill="#fff" opacity=".10"/><text x="854" y="483" font-size="46" font-weight="600" text-anchor="middle" fill="10,132,255" opacity=".62">1</text><rect x="912" y="419" width="96" height="96" rx="10" fill="rgba(10,132,255,0.085)"/><rect x="1018" y="419" width="96" height="96" rx="10" fill="rgba(10,132,255,0.082)"/><rect x="1124" y="419" width="96" height="96" rx="10" fill="rgba(10,132,255,0.106)"/><rect x="1230" y="419" width="96" height="96" rx="10" fill="rgba(10,132,255,0.096)"/><rect x="1336" y="419" width="96" height="96" rx="10" fill="rgba(10,132,255,0.065)"/><rect x="1442" y="419" width="96" height="96" rx="10" fill="rgba(10,132,255,0.114)"/><rect x="1548" y="419" width="96" height="96" rx="10" fill="rgba(10,132,255,0.053)"/><rect x="276" y="525" width="96" height="96" rx="10" fill="rgba(10,132,255,0.074)"/><rect x="382" y="525" width="96" height="96" rx="10" fill="rgba(10,132,255,0.098)"/><rect x="488" y="525" width="96" height="96" rx="10" fill="#fff" opacity=".10"/><text x="536" y="589" font-size="46" font-weight="600" text-anchor="middle" fill="10,132,255" opacity=".62">2</text><rect x="594" y="525" width="96" height="96" rx="10" fill="rgba(10,132,255,0.11)"/><rect x="700" y="525" width="96" height="96" rx="10" fill="rgba(10,132,255,0.075)"/><rect x="806" y="525" width="96" height="96" rx="10" fill="rgba(10,132,255,0.112)"/><rect x="912" y="525" width="96" height="96" rx="10" fill="rgba(10,132,255,0.05)"/><rect x="1018" y="525" width="96" height="96" rx="10" fill="rgba(10,132,255,0.084)"/><rect x="1124" y="525" width="96" height="96" rx="10" fill="rgba(10,132,255,0.1)"/><rect x="1230" y="525" width="96" height="96" rx="10" fill="#fff" opacity=".10"/><text x="1278" y="589" font-size="46" font-weight="600" text-anchor="middle" fill="10,132,255" opacity=".62">3</text><rect x="1336" y="525" width="96" height="96" rx="10" fill="rgba(10,132,255,0.069)"/><rect x="1442" y="525" width="96" height="96" rx="10" fill="rgba(10,132,255,0.07)"/><rect x="1548" y="525" width="96" height="96" rx="10" fill="rgba(10,132,255,0.08)"/><rect x="276" y="631" width="96" height="96" rx="10" fill="rgba(10,132,255,0.101)"/><rect x="382" y="631" width="96" height="96" rx="10" fill="rgba(10,132,255,0.05)"/><rect x="488" y="631" width="96" height="96" rx="10" fill="rgba(10,132,255,0.052)"/><rect x="594" y="631" width="96" height="96" rx="10" fill="rgba(10,132,255,0.064)"/><rect x="700" y="631" width="96" height="96" rx="10" fill="rgba(10,132,255,0.094)"/><rect x="806" y="631" width="96" height="96" rx="10" fill="rgba(10,132,255,0.05)"/><rect x="912" y="631" width="96" height="96" rx="10" fill="#fff" opacity=".10"/><text x="960" y="695" font-size="46" font-weight="600" text-anchor="middle" fill="10,132,255" opacity=".62">3</text><rect x="1018" y="631" width="96" height="96" rx="10" fill="rgba(10,132,255,0.09)"/><rect x="1124" y="631" width="96" height="96" rx="10" fill="rgba(10,132,255,0.115)"/><rect x="1230" y="631" width="96" height="96" rx="10" fill="rgba(10,132,255,0.103)"/><rect x="1336" y="631" width="96" height="96" rx="10" fill="rgba(10,132,255,0.065)"/><rect x="1442" y="631" width="96" height="96" rx="10" fill="rgba(10,132,255,0.072)"/><rect x="1548" y="631" width="96" height="96" rx="10" fill="rgba(10,132,255,0.092)"/><rect x="276" y="737" width="96" height="96" rx="10" fill="rgba(10,132,255,0.047)"/><rect x="382" y="737" width="96" height="96" rx="10" fill="rgba(10,132,255,0.077)"/><rect x="488" y="737" width="96" height="96" rx="10" fill="rgba(10,132,255,0.057)"/><rect x="594" y="737" width="96" height="96" rx="10" fill="rgba(10,132,255,0.053)"/><rect x="700" y="737" width="96" height="96" rx="10" fill="rgba(10,132,255,0.049)"/><rect x="806" y="737" width="96" height="96" rx="10" fill="rgba(10,132,255,0.099)"/><rect x="912" y="737" width="96" height="96" rx="10" fill="rgba(10,132,255,0.054)"/><rect x="1018" y="737" width="96" height="96" rx="10" fill="rgba(10,132,255,0.062)"/><rect x="1124" y="737" width="96" height="96" rx="10" fill="#fff" opacity=".10"/><text x="1172" y="801" font-size="46" font-weight="600" text-anchor="middle" fill="10,132,255" opacity=".62">4</text><rect x="1230" y="737" width="96" height="96" rx="10" fill="rgba(10,132,255,0.109)"/><rect x="1336" y="737" width="96" height="96" rx="10" fill="rgba(10,132,255,0.08)"/><rect x="1442" y="737" width="96" height="96" rx="10" fill="rgba(10,132,255,0.057)"/><rect x="1548" y="737" width="96" height="96" rx="10" fill="rgba(10,132,255,0.073)"/><rect x="276" y="843" width="96" height="96" rx="10" fill="rgba(10,132,255,0.064)"/><rect x="382" y="843" width="96" height="96" rx="10" fill="rgba(10,132,255,0.055)"/><rect x="488" y="843" width="96" height="96" rx="10" fill="rgba(10,132,255,0.075)"/><rect x="594" y="843" width="96" height="96" rx="10" fill="rgba(10,132,255,0.084)"/><rect x="700" y="843" width="96" height="96" rx="10" fill="rgba(10,132,255,0.094)"/><rect x="806" y="843" width="96" height="96" rx="10" fill="rgba(10,132,255,0.114)"/><rect x="912" y="843" width="96" height="96" rx="10" fill="rgba(10,132,255,0.093)"/><rect x="1018" y="843" width="96" height="96" rx="10" fill="rgba(10,132,255,0.072)"/><rect x="1124" y="843" width="96" height="96" rx="10" fill="rgba(10,132,255,0.061)"/><rect x="1230" y="843" width="96" height="96" rx="10" fill="rgba(10,132,255,0.051)"/><rect x="1336" y="843" width="96" height="96" rx="10" fill="rgba(10,132,255,0.056)"/><rect x="1442" y="843" width="96" height="96" rx="10" fill="rgba(10,132,255,0.091)"/><rect x="1548" y="843" width="96" height="96" rx="10" fill="rgba(10,132,255,0.046)"/><g><circle cx="1690" cy="890" r="242" fill="10,132,255" opacity=".12"/><path d="M1821.2 944.3L1876.6 967.3" stroke="rgba(10,132,255,0.8)" stroke-width="20" stroke-linecap="round" opacity=".9"/><path d="M1744.3 1021.2L1767.3 1076.6" stroke="rgba(10,132,255,0.8)" stroke-width="20" stroke-linecap="round" opacity=".9"/><path d="M1635.7 1021.2L1612.7 1076.6" stroke="rgba(10,132,255,0.8)" stroke-width="20" stroke-linecap="round" opacity=".9"/><path d="M1558.8 944.3L1503.4 967.3" stroke="rgba(10,132,255,0.8)" stroke-width="20" stroke-linecap="round" opacity=".9"/><path d="M1558.8 835.7L1503.4 812.7" stroke="rgba(10,132,255,0.8)" stroke-width="20" stroke-linecap="round" opacity=".9"/><path d="M1635.7 758.8L1612.7 703.4" stroke="rgba(10,132,255,0.8)" stroke-width="20" stroke-linecap="round" opacity=".9"/><path d="M1744.3 758.8L1767.3 703.4" stroke="rgba(10,132,255,0.8)" stroke-width="20" stroke-linecap="round" opacity=".9"/><path d="M1821.2 835.7L1876.6 812.7" stroke="rgba(10,132,255,0.8)" stroke-width="20" stroke-linecap="round" opacity=".9"/><circle cx="1690" cy="890" r="132" fill="10,132,255" opacity=".9"/><circle cx="1690" cy="890" r="132" fill="none" stroke="#fff" stroke-width="3" opacity=".35"/><circle cx="1650" cy="844" r="32" fill="#fff" opacity=".14"/></g></svg></div>
 <div class="gveil"></div>
+<div class="gtag"><i></i><b>扫雷</b><span>益智</span></div>
 <div class="hud"><div class="cell"><div class="k">剩余雷</div><div class="v" id="left">10</div></div><div class="cell"><div class="k">时间</div><div class="v" id="time">0</div></div></div>
 <main class="stage gstage">
 <div class="panel"><div class="mboard" id="mb"></div></div>
@@ -501,6 +542,16 @@ var PS_SFX=(function(){
     document.addEventListener(ev,function once(){PS_SFX.unlock();document.removeEventListener(ev,once)},false);
   });
 })();
+/* 全屏光闪：消行、连五、胜利等关键时刻 */
+function PS_flash(a){
+  var d=document.createElement('div');
+  d.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:9;opacity:1;'
+   +'transition:opacity 300ms cubic-bezier(.16,1,.3,1);'
+   +'background:radial-gradient(circle at 50% 48%,rgba(206,228,255,'+(a||.22)+'),transparent 68%)';
+  document.body.appendChild(d);
+  requestAnimationFrame(function(){d.style.opacity='0'});
+  setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},380);
+}
 /* 进场 */
 requestAnimationFrame(function(){document.body.classList.add('ready')});
 /* 底部 Esc 提示：淡入后自动淡出，首次按键即隐藏 */
@@ -528,25 +579,34 @@ function reset(){g=Array.from({length:R},()=>Array.from({length:C},()=>({m:0,o:f
  for(var i=0;i<R;i++)for(var j=0;j<C;j++){var n=0;for(var a=-1;a<=1;a++)for(var b=-1;b<=1;b++){
   var x=i+a,y=j+b;if((a||b)&&x>=0&&x<R&&y>=0&&y<C&&g[x][y].m)n++}g[i][j].n=n}
  render();setMsg('')}
-function render(){var mb=document.getElementById('mb');mb.innerHTML='';mb.style.gridTemplateColumns='repeat('+C+',var(--mc))';
+function sizeBoard(){var n=Math.min(window.innerWidth*.92,window.innerHeight*.54,552);
+ var mb=document.getElementById('mb');if(mb)mb.style.width=Math.max(216,Math.round(n))+'px'}
+function render(fresh){var mb=document.getElementById('mb');mb.innerHTML='';mb.style.gridTemplateColumns='repeat('+C+',1fr)';sizeBoard();
  for(var i=0;i<R;i++)for(var j=0;j<C;j++){var c=g[i][j],el=document.createElement('div');el.className='mcell';
-  if(c.o){el.classList.add('open');if(c.m){el.classList.add('mine');el.textContent='💥'}else if(c.n){el.classList.add('n'+c.n);el.textContent=c.n}}
-  else if(c.f){el.classList.add('flag');el.textContent='⚑'}else el.textContent='';
+  if(c.o){el.classList.add('open');
+   if(fresh&&fresh[i+'-'+j])el.classList.add('pop');
+   if(c.m){el.classList.add('mine');if(c.hit)el.classList.add('boom');el.textContent=''}
+   else if(c.n){el.classList.add('n'+c.n);el.textContent=c.n}}
+  else if(c.f){el.classList.add('flag')}else el.textContent='';
   (function(ii,jj){el.onclick=function(e){click(ii,jj,e)};el.oncontextmenu=function(e){e.preventDefault();flag(ii,jj)};
    el.onmousedown=function(e){if(e.button===0)longT=setTimeout(function(){flag(ii,jj);mark=true},450)};
    el.onmouseup=function(){clearTimeout(longT)};el.onmouseleave=function(){clearTimeout(longT)};
   })(i,j);mb.appendChild(el)}}
 function startTimer(){if(!timer)timer=setInterval(function(){t++;document.getElementById('time').textContent=t},1000)}
 function click(i,j,e){if(over)return;if(mark){mark=false;return}var c=g[i][j];if(c.f||c.o)return;
- if(c.m){c.o=true;render();lose();return}open(i,j);startTimer();
+ if(c.m){c.o=true;c.hit=1;lose();return}open(i,j);startTimer();
  if(opened===R*C-M){over=true;clearInterval(timer);PS_SFX.win();document.getElementById('ovt').textContent='排雷成功！';
   document.getElementById('ovp').textContent='用时 '+t+' 秒';document.getElementById('ov').hidden=false}}
-function open(i,j){var st=[[i,j]];while(st.length){var p=st.pop(),x=p[0],y=p[1],c=g[x][y];if(c.o||c.f)continue;c.o=true;opened++;
- if(c.n===0)for(var a=-1;a<=1;a++)for(var b=-1;b<=1;b++){var nx=x+a,ny=y+b;if((a||b)&&nx>=0&&nx<R&&ny>=0&&ny<C&&!g[nx][ny].o&&!g[nx][ny].m)st.push([nx,ny])}}
- render();PS_SFX.flip()}
+function open(i,j){var st=[[i,j]],fresh={};
+ while(st.length){var p=st.pop(),x=p[0],y=p[1],c=g[x][y];if(c.o||c.f)continue;c.o=true;opened++;fresh[x+'-'+y]=1;
+  if(c.n===0)for(var a=-1;a<=1;a++)for(var b=-1;b<=1;b++){var nx=x+a,ny=y+b;if((a||b)&&nx>=0&&nx<R&&ny>=0&&ny<C&&!g[nx][ny].o&&!g[nx][ny].m)st.push([nx,ny])}}
+ render(fresh);PS_SFX.flip()}
 function flag(i,j){if(over)return;var c=g[i][j];if(c.o)return;c.f=!c.f;PS_SFX.mark();flags+=c.f?1:-1;document.getElementById('left').textContent=M-flags;render()}
-function lose(){over=true;clearInterval(timer);PS_SFX.boom();for(var i=0;i<R;i++)for(var j=0;j<C;j++)if(g[i][j].m)g[i][j].o=true;render();
+function shake(){var s=document.querySelector('.gstage');if(!s)return;s.classList.add('shake');setTimeout(function(){s.classList.remove('shake')},460)}
+function lose(){over=true;clearInterval(timer);PS_SFX.boom();shake();
+ for(var i=0;i<R;i++)for(var j=0;j<C;j++)if(g[i][j].m)g[i][j].o=true;render();
  document.getElementById('ovp').textContent='坚持了 '+t+' 秒';document.getElementById('ov').hidden=false}
+window.addEventListener('resize',function(){sizeBoard()});
 function toggleMode(){mark=!mark;document.getElementById('modeBtn').textContent=mark?'点击标旗(开)':'右键标旗'}
 reset();
 
