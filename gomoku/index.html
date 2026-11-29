@@ -120,6 +120,7 @@ main.stage{position:relative;z-index:1}
 .hint{display:flex;align-items:center;gap:6px}
 .hint svg{width:15px;height:15px}
 .hint .x{stroke:#3ba0ff}.hint .o{stroke:#e8455d}.hint .t{stroke:#37c98b}.hint .s{stroke:#c878dd}
+.hint .ps{stroke:#2f8fe0}
 
 /* ============ PS 菜单（Esc） ============ */
 .psm{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;padding:0 0 66px;
@@ -267,7 +268,7 @@ box-shadow:0 52px 110px -52px #000,0 0 0 1px rgba(216,180,126,.16),inset 0 1px 0
 <div class="overlay" id="ov" hidden><div class="box"><h2 id="ovt"></h2><p id="ovp"></p><button class="btn" onclick="start();document.getElementById('ov').hidden=true">再来一局</button></div></div>
 <div class="psm" id="psmenu">
  <div class="psm-panel">
-  <div class="psm-head"><b>控制中心</b><span>Esc 关闭 · 游戏已暂停</span></div>
+  <div class="psm-head"><b>控制中心</b><span>P 关闭 · 游戏已暂停</span></div>
   <div class="psm-user"><span class="av" id="psmAvatar"></span>
     <div><b id="psmName">访客</b><i id="psmSub">正在游玩 五子棋</i></div></div>
   <div class="psm-cards">

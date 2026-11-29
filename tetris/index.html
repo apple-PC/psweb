@@ -120,6 +120,7 @@ main.stage{position:relative;z-index:1}
 .hint{display:flex;align-items:center;gap:6px}
 .hint svg{width:15px;height:15px}
 .hint .x{stroke:#3ba0ff}.hint .o{stroke:#e8455d}.hint .t{stroke:#37c98b}.hint .s{stroke:#c878dd}
+.hint .ps{stroke:#2f8fe0}
 
 /* ============ PS 菜单（Esc） ============ */
 .psm{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;padding:0 0 66px;
@@ -273,7 +274,7 @@ body.gpage:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none
 <div class="overlay" id="ov" hidden><div class="box"><h2>游戏结束</h2><p id="ovp"></p><button class="btn" onclick="start();document.getElementById('ov').hidden=true">再来一局</button></div></div>
 <div class="psm" id="psmenu">
  <div class="psm-panel">
-  <div class="psm-head"><b>控制中心</b><span>Esc 关闭 · 游戏已暂停</span></div>
+  <div class="psm-head"><b>控制中心</b><span>P 关闭 · 游戏已暂停</span></div>
   <div class="psm-user"><span class="av" id="psmAvatar"></span>
     <div><b id="psmName">访客</b><i id="psmSub">正在游玩 俄罗斯方块</i></div></div>
   <div class="psm-cards">
@@ -553,11 +554,24 @@ fit();
 var SHAPES=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,1,1],[1,1,0]],[[1,1,0],[0,1,1]],[[1,0,1],[1,1,1]]];
 var COLORS=['#00d0ff','#ffd60a','#bf5af2','#ff9f0a','#30d158','#ff375f','#0a84ff'];
 var grid,piece,nextP,score=0,lines=0,best=hiGet('tetris'),timer,pauseF=false,run=false;
+var dropInt=520,dropAcc=0,lastT=0,raf=0;
 function rand(){return Math.floor(Math.random()*SHAPES.length)}
 function start(){grid=Array.from({length:ROWS},()=>Array(COLS).fill(0));score=0;lines=0;piece=newP();nextP=rand();
- run=true;pauseF=false;document.getElementById('score').textContent=0;document.getElementById('lines').textContent=0;
+ run=true;pauseF=false;dropInt=520;dropAcc=0;lastT=0;
+ document.getElementById('score').textContent=0;document.getElementById('lines').textContent=0;
  document.getElementById('best').textContent=best;document.getElementById('ov').hidden=true;document.getElementById('pbtn').textContent='暂停';
- clearInterval(timer);timer=setInterval(step,500);setMsg('');draw();drawNext()}
+ setMsg('');drawNext();if(!raf)raf=requestAnimationFrame(loop)}
+/* 主循环：按时间累积下落，与按键无关，画面每帧重绘 */
+function loop(t){
+ if(!lastT)lastT=t;
+ var dt=Math.min(90,t-lastT);lastT=t;
+ if(run&&!pauseF){
+  dropAcc+=dt;
+  while(dropAcc>=dropInt){dropAcc-=dropInt;step()}
+ }
+ draw();
+ raf=requestAnimationFrame(loop);
+}
 function newP(){return {t:rand(),x:3,y:0,shape:null}}
 function shapeOf(t){return SHAPES[t]}
 function place(t,x,y,sh){var s=shapeOf(t);for(var i=0;i<s.length;i++)for(var j=0;j<s[i].length;j++)if(s[i][j])ctx.fillRect((x+j)*SZ,(y+i)*SZ,SZ,SZ)}
@@ -568,10 +582,11 @@ function lock(){var s=shapeOf(piece.t),col=COLORS[piece.t];PS_SFX.place();
  for(var i=0;i<s.length;i++)for(var j=0;j<s[i].length;j++)if(s[i][j]){var Y=piece.y+i;if(Y<0)return gameOver();grid[Y][piece.x+j]=col}
  var clear=0;for(var y=ROWS-1;y>=0;y--){if(grid[y].every(function(c){return c})){grid.splice(y,1);grid.unshift(Array(COLS).fill(0));clear++;y++}}
  if(clear){PS_SFX.clearLine(clear);lines+=clear;score+=[0,100,300,500,800][clear]*1;document.getElementById('score').textContent=score;
-  document.getElementById('lines').textContent=lines;setMsg('消除 '+clear+' 行！');try{PS_flash(clear>=3?.34:.2)}catch(e){}}
+  document.getElementById('lines').textContent=lines;dropInt=Math.max(120,520-lines*14);
+  setMsg('消除 '+clear+' 行！');try{PS_flash(clear>=3?.34:.2)}catch(e){}}
  piece={t:nextP,x:3,y:0};nextP=rand();drawNext();
  if(collide(piece.t,piece.x,piece.y))gameOver();else draw()}
-function gameOver(){run=false;clearInterval(timer);PS_SFX.lose();if(score>best){best=score;hiSet('tetris',best);document.getElementById('best').textContent=best}
+function gameOver(){run=false;PS_SFX.lose();if(score>best){best=score;hiSet('tetris',best);document.getElementById('best').textContent=best}
  document.getElementById('ovp').textContent='得分 '+score+' · 消行 '+lines;document.getElementById('ov').hidden=false}
 function paint(c,px,py,s,col,ghost){var r=Math.max(2,s*.18);
  c.beginPath();
@@ -601,8 +616,8 @@ function drawNext(){nxc.fillStyle='#0e1018';nxc.fillRect(0,0,nx.width,nx.height)
 function mv(d){if(run&&!pauseF&&!collide(piece.t,piece.x+d,piece.y)){piece.x+=d;draw()}}
 function rot(){if(!run||pauseF)return;var t=piece.t,cur=shapeOf(t),r=cur[0].map((_,i)=>cur.map(row=>row[i]).reverse());
  SHAPES[t]=r;if(collide(t,piece.x,piece.y))SHAPES[t]=cur;draw()}
-function softDrop(){if(run&&!pauseF){step();draw()}}
-function drop(){if(!run||pauseF)return;while(!collide(piece.t,piece.x,piece.y+1))piece.y++;lock()}
+function softDrop(){if(run&&!pauseF){dropAcc=0;step()}}
+function drop(){if(!run||pauseF)return;dropAcc=0;while(!collide(piece.t,piece.x,piece.y+1))piece.y++;lock()}
 function pause(){if(!run)return;pauseF=!pauseF;document.getElementById('pbtn').textContent=pauseF?'继续':'暂停';setMsg(pauseF?'已暂停':'')}
 document.addEventListener('keydown',function(e){if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault();
  if(e.key==='ArrowLeft')mv(-1);if(e.key==='ArrowRight')mv(1);if(e.key==='ArrowUp')rot();if(e.key==='ArrowDown')softDrop();if(e.key===' ')drop()});

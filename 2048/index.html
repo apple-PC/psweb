@@ -120,6 +120,7 @@ main.stage{position:relative;z-index:1}
 .hint{display:flex;align-items:center;gap:6px}
 .hint svg{width:15px;height:15px}
 .hint .x{stroke:#3ba0ff}.hint .o{stroke:#e8455d}.hint .t{stroke:#37c98b}.hint .s{stroke:#c878dd}
+.hint .ps{stroke:#2f8fe0}
 
 /* ============ PS 菜单（Esc） ============ */
 .psm{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;padding:0 0 66px;
@@ -247,27 +248,36 @@ body.gpage:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none
 }
 
 
-.b2048{width:min(600px,92vw,64dvh);margin:0 auto;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);
-border-radius:14px;padding:10px;position:relative;touch-action:none;
-box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 20px 50px -24px rgba(0,0,0,.9);
-display:grid;grid-template-columns:repeat(4,1fr)}
-.gcell{aspect-ratio:1;padding:6px}
-.gcell .inner{width:100%;height:100%;border-radius:8px;background:rgba(255,255,255,.045);display:flex;align-items:center;justify-content:center;
-font-weight:700;font-size:clamp(18px,6vw,30px);color:#e8dccb;transition:background .15s,color .15s,transform .15s}
-.b2048:after{display:none}
-.v2{background:rgba(233,221,204,.17)!important;color:#ece0cc}.v4{background:rgba(233,221,204,.27)!important;color:#f7eddc}
-.v8{background:#db9f5c!important;color:#2a1a08}.v16{background:#d98750!important;color:#fff}
-.v32{background:#d96c3c!important;color:#fff}.v64{background:#cc4e25!important;color:#fff}
-.v128{background:#d9b556!important;color:#fff;font-size:clamp(15px,5vw,26px)}
-.v256{background:#d4ab48!important;color:#fff;font-size:clamp(15px,5vw,26px)}
-.v512{background:#cea038!important;color:#fff;font-size:clamp(15px,5vw,26px)}
-.v1024{background:#c8922a!important;color:#fff;font-size:clamp(13px,4.5vw,22px);box-shadow:0 0 18px rgba(212,160,60,.45)}
-.v2048{background:#c58a22!important;color:#fff;font-size:clamp(13px,4.5vw,22px);box-shadow:0 0 26px rgba(228,178,80,.6)}
-@keyframes tilePop{0%{transform:scale(1)}42%{transform:scale(1.17)}100%{transform:scale(1)}}
-@keyframes tileIn{0%{opacity:0;transform:scale(.45)}70%{opacity:1}100%{transform:scale(1)}}
-.gcell .inner.pop{animation:tilePop 200ms cubic-bezier(.2,.9,.3,1)}
-.gcell .inner.new{animation:tileIn 180ms cubic-bezier(.2,.9,.3,1)}
-.gcell .inner.pop.v2048,.gcell .inner.pop.v1024{box-shadow:0 0 22px rgba(237,194,46,.5)}
+.b2048{--g:10px;--p:10px;width:min(560px,92vw,60dvh);margin:0 auto;background:rgba(255,255,255,.05);
+border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:var(--p);position:relative;touch-action:none;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 24px 60px -28px rgba(0,0,0,.95)}
+.bslots{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--g)}
+.slot{aspect-ratio:1;border-radius:9px;background:rgba(255,255,255,.055);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.btiles{position:absolute;inset:var(--p)}
+.t2048{position:absolute;left:0;top:0;width:calc((100% - var(--g)*3)/4);aspect-ratio:1;
+transition:transform 112ms cubic-bezier(.22,.72,.28,1);will-change:transform}
+.t2048 .face{display:grid;place-items:center;width:100%;height:100%;border-radius:9px;font-style:normal;
+font-weight:700;font-size:clamp(17px,5.6vw,28px);letter-spacing:-.02em;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 5px 16px -6px rgba(0,0,0,.6)}
+.face.sm{font-size:clamp(13px,4.4vw,22px)}
+.face.xs{font-size:clamp(11px,3.4vw,17px)}
+.f2{background:linear-gradient(155deg,#efe6d8,#d9cab2);color:#5c4a30}
+.f4{background:linear-gradient(155deg,#f3ecdf,#e0d1b8);color:#5c4a30}
+.f8{background:linear-gradient(155deg,#e8ac68,#c9873c);color:#2a1a08}
+.f16{background:linear-gradient(155deg,#e09358,#bf6a35);color:#fff}
+.f32{background:linear-gradient(155deg,#d97544,#b34c1f);color:#fff}
+.f64{background:linear-gradient(155deg,#cd572c,#a53811);color:#fff}
+.f128{background:linear-gradient(155deg,#e5c05e,#c2952f);color:#fff}
+.f256{background:linear-gradient(155deg,#dfb84e,#bb8c24);color:#fff}
+.f512{background:linear-gradient(155deg,#d8a840,#ac7c18);color:#fff}
+.f1024{background:linear-gradient(155deg,#d1962c,#a4690c);color:#fff;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 0 22px rgba(226,166,58,.45)}
+.f2048{background:linear-gradient(155deg,#d0922a,#98620a);color:#fff;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 32px rgba(240,178,62,.62)}
+@keyframes tPop{0%{opacity:0;transform:scale(.5)}55%{opacity:1;transform:scale(1.17)}100%{opacity:1;transform:scale(1)}}
+@keyframes tAppear{0%{opacity:0;transform:scale(.3)}68%{opacity:1;transform:scale(1.05)}100%{opacity:1;transform:scale(1)}}
+.t2048 .face.pop{animation:tPop 230ms cubic-bezier(.2,.9,.3,1) 96ms both}
+.t2048 .face.new{animation:tAppear 200ms cubic-bezier(.2,.9,.3,1) 92ms both}
 .keys{color:var(--ink3);opacity:.42;font-size:10.5px;text-align:center;margin-top:13px;letter-spacing:.02em}
 .key{display:inline-block;border:1px solid rgba(255,255,255,.1);border-radius:4px;padding:0 5px;margin:0 1px;background:rgba(255,255,255,.04)}
 
@@ -279,7 +289,7 @@ font-weight:700;font-size:clamp(18px,6vw,30px);color:#e8dccb;transition:backgrou
 <div class="gtag"><i></i><b>2048</b><span>益智</span></div>
 <div class="hud"><div class="cell"><div class="k">分数</div><div class="v" id="score">0</div></div><div class="cell"><div class="k">最高</div><div class="v" id="best">0</div></div></div>
 <main class="stage gstage">
-<div class="panel"><div class="b2048" id="board"></div><div class="keys"><span class="key">↑</span><span class="key">↓</span><span class="key">←</span><span class="key">→</span> 或 <span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> · 手机可直接滑动</div></div>
+<div class="panel"><div class="b2048" id="board"><div class="bslots"><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span></div><div class="btiles" id="tiles"></div></div><div class="keys"><span class="key">↑</span><span class="key">↓</span><span class="key">←</span><span class="key">→</span> 或 <span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> · 手机可直接滑动</div></div>
 <div class="msg" id="msg"></div>
 <div class="controls"><button class="btn" onclick="newGame()">新游戏</button><button class="btn sec" onclick="undo()">撤销一步</button></div>
 </main>
@@ -287,7 +297,7 @@ font-weight:700;font-size:clamp(18px,6vw,30px);color:#e8dccb;transition:backgrou
 <div class="overlay" id="ov" hidden><div class="box"><h2 id="ovt">游戏结束</h2><p id="ovp"></p><button class="btn" onclick="newGame();document.getElementById('ov').hidden=true">再来一局</button></div></div>
 <div class="psm" id="psmenu">
  <div class="psm-panel">
-  <div class="psm-head"><b>控制中心</b><span>Esc 关闭 · 游戏已暂停</span></div>
+  <div class="psm-head"><b>控制中心</b><span>P 关闭 · 游戏已暂停</span></div>
   <div class="psm-user"><span class="av" id="psmAvatar"></span>
     <div><b id="psmName">访客</b><i id="psmSub">正在游玩 2048</i></div></div>
   <div class="psm-cards">
@@ -559,51 +569,110 @@ function hiSet(k,v){try{localStorage.setItem('gc_'+k,v)}catch(e){}}
 function setMsg(t){var m=document.getElementById('msg');if(m)m.textContent=t||''}
 
 
-var S,score,best=hiGet('2048'),prev=null,FRESH={},POP={};
-function empty(){return Array.from({length:4},()=>[0,0,0,0])}
-function spawn(g){var f=[];for(var i=0;i<4;i++)for(var j=0;j<4;j++)if(!g[i][j])f.push([i,j]);
- if(!f.length)return null;var c=f[Math.random()*f.length|0];g[c[0]][c[1]]=Math.random()<.9?2:4;return c[0]+'-'+c[1]}
-function clone(g){return g.map(function(r){return r.slice()})}
-function lineMove(line){var a=line.filter(function(x){return x>0}),out=[],got=0,mg=[];
- for(var i=0;i<a.length;i++){if(i+1<a.length&&a[i]===a[i+1]){out.push(a[i]*2);got+=a[i]*2;mg.push(out.length-1);i++}else out.push(a[i])}
- while(out.length<4)out.push(0);return {v:out,gain:got,merged:mg}}
+var grid,score=0,best=hiGet('2048'),prev=null,over=false,kill=[];
+var layerEl=document.getElementById('tiles');
+function makeGrid(){return [[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]]}
+function setPos(el,r,c){el.dataset.r=r;el.dataset.c=c;el.style.transform='translate(calc('+c+' * (100% + var(--g))),calc('+r+' * (100% + var(--g))))'}
+function newTile(r,c,v,isNew){
+ var el=document.createElement('div');el.className='t2048';
+ var f=document.createElement('i'),s=String(v);
+ f.className='face f'+(v<=2048?v:2048)+(s.length>=4?' sm':'')+(s.length>=5?' xs':'');
+ if(isNew)f.className+=' new';
+ f.textContent=v;el.appendChild(f);setPos(el,r,c);layerEl.appendChild(el);
+ return {r:r,c:c,v:v,el:el,face:f,mergedFrom:null};
+}
+function flushKill(){for(var i=0;i<kill.length;i++){var e=kill[i].el;if(e&&e.parentNode)e.parentNode.removeChild(e)}kill=[]}
+function clearBoard(){layerEl.innerHTML='';grid=makeGrid();kill=[]}
+function spawn(){
+ var free=[];for(var r=0;r<4;r++)for(var c=0;c<4;c++)if(!grid[r][c])free.push([r,c]);
+ if(!free.length)return;
+ var p=free[Math.random()*free.length|0];
+ grid[p[0]][p[1]]=newTile(p[0],p[1],Math.random()<.9?2:4,true);
+}
+var DIR={left:[0,-1],right:[0,1],up:[-1,0],down:[1,0]};
+function far(r,c,dr,dc){
+ var nr=r,nc=c,r2,c2;
+ for(;;){r2=nr+dr;c2=nc+dc;
+  if(r2<0||r2>3||c2<0||c2>3)break;
+  if(grid[r2][c2])break;
+  nr=r2;nc=c2}
+ return {fr:nr,fc:nc,nr:r2,nc:c2};
+}
 function move(dir){
- if(!S)return;
- var g=clone(S.grid),gain=0,changed=false;POP={};
- for(var k=0;k<4;k++){
-  var line=[],pos=[];
-  for(var i=0;i<4;i++){
-   var p=dir==='left'?[k,i]:dir==='right'?[k,3-i]:dir==='up'?[i,k]:[3-i,k];
-   pos.push(p);line.push(g[p[0]][p[1]]);
+ if(!grid||over)return;
+ flushKill();
+ var d=DIR[dir],dr=d[0],dc=d[1];
+ var rs=[0,1,2,3],cs=[0,1,2,3];
+ if(dc>0)cs=[3,2,1,0];
+ if(dr>0)rs=[3,2,1,0];
+ var snap=[],i,j,r,c;
+ for(i=0;i<4;i++)for(j=0;j<4;j++)snap.push(grid[i][j]?{r:i,c:j,v:grid[i][j].v}:null);
+ for(i=0;i<4;i++)for(j=0;j<4;j++)if(grid[i][j])grid[i][j].mergedFrom=null;
+ var moved=false,gain=0;
+ for(i=0;i<4;i++){r=rs[i];
+  for(j=0;j<4;j++){c=cs[j];
+   var t=grid[r][c];if(!t)continue;
+   var p=far(r,c,dr,dc);
+   var nt=(p.nr>=0&&p.nr<4&&p.nc>=0&&p.nc<4)?grid[p.nr][p.nc]:null;
+   var tr=r,tc=c;
+   if(nt&&nt.v===t.v&&!nt.mergedFrom){
+    tr=p.nr;tc=p.nc;
+    var m=newTile(tr,tc,t.v*2,false);
+    m.mergedFrom=[t,nt];m.face.classList.add('pop');
+    grid[r][c]=null;grid[tr][tc]=m;
+    kill.push(t);kill.push(nt);gain+=m.v;
+   }else{
+    tr=p.fr;tc=p.fc;
+    grid[r][c]=null;grid[tr][tc]=t;
+   }
+   if(t.r!==tr||t.c!==tc)moved=true;
+   setPos(t.el,tr,tc);t.r=tr;t.c=tc;
   }
-  var r=lineMove(line);
-  for(var i=0;i<4;i++){var q=pos[i];if(g[q[0]][q[1]]!==r.v[i])changed=true;g[q[0]][q[1]]=r.v[i]}
-  for(var m=0;m<r.merged.length;m++){var mp=pos[r.merged[m]];POP[mp[0]+'-'+mp[1]]=1}
-  gain+=r.gain;
  }
- if(!changed)return;
- prev={grid:clone(S.grid),score:score};S.grid=g;score+=gain;
- FRESH={};var np=spawn(S.grid);if(np)FRESH[np]=1;draw();
+ if(!moved){flushKill();return}
+ prev={cells:snap,score:score};
+ score+=gain;spawn();
  if(gain>0){setMsg('+'+gain);PS_SFX.merge(gain)}else PS_SFX.place();
+ readout();
  if(score>best){best=score;hiSet('2048',best)}
- document.getElementById('score').textContent=score;document.getElementById('best').textContent=best;
- if(!canMove()){PS_SFX.lose();document.getElementById('ovt').textContent='游戏结束';document.getElementById('ovp').textContent='最终得分 '+score;document.getElementById('ov').hidden=false}}
-function canMove(){for(var i=0;i<4;i++)for(var j=0;j<4;j++){var v=S.grid[i][j];if(!v)return true;
- if(i<3&&S.grid[i+1][j]===v)return true;if(j<3&&S.grid[i][j+1]===v)return true}return false}
-function draw(){var b=document.getElementById('board');b.innerHTML='';
- for(var i=0;i<16;i++){var c=document.createElement('div');c.className='gcell';
-  var ri=i/4|0,rj=i%4,v=S.grid[ri][rj],inner=document.createElement('div'),ky=ri+'-'+rj;
-  inner.className='inner'+(v?' v'+v:'')+(POP[ky]?' pop':'')+(FRESH[ky]?' new':'');
-  inner.textContent=v||'';c.appendChild(inner);b.appendChild(c)}}
-function newGame(){S={grid:empty()};score=0;FRESH={};POP={};
- var a=spawn(S.grid),a2=spawn(S.grid);if(a)FRESH[a]=1;if(a2)FRESH[a2]=1;prev=null;setMsg('');
- document.getElementById('ov').hidden=true;document.getElementById('score').textContent=0;draw();document.getElementById('best').textContent=best}
-function undo(){if(!prev)return setMsg('没有可撤销的步骤');S.grid=prev.grid;score=prev.score;prev=null;PS_SFX.back();
- document.getElementById('score').textContent=score;setMsg('已撤销');draw()}
+ if(!canMove()){over=true;PS_SFX.lose();
+  document.getElementById('ovt').textContent='游戏结束';
+  document.getElementById('ovp').textContent='最终得分 '+score;
+  document.getElementById('ov').hidden=false}
+ setTimeout(flushKill,130);
+}
+function canMove(){
+ for(var r=0;r<4;r++)for(var c=0;c<4;c++){
+  var t=grid[r][c];if(!t)return true;
+  if(r<3&&grid[r+1][c]&&grid[r+1][c].v===t.v)return true;
+  if(c<3&&grid[r][c+1]&&grid[r][c+1].v===t.v)return true;
+ }
+ return false;
+}
+function readout(){
+ var s=document.getElementById('score'),b=document.getElementById('best');
+ if(s)s.textContent=score;if(b)b.textContent=best;
+}
+function newGame(){
+ clearBoard();score=0;over=false;prev=null;
+ spawn();spawn();setMsg('');readout();
+ document.getElementById('ov').hidden=true;
+}
+function undo(){
+ if(!prev)return setMsg('没有可撤销的步骤');
+ flushKill();clearBoard();
+ prev.cells.forEach(function(cell,i){
+  if(!cell)return;
+  grid[cell.r][cell.c]=newTile(cell.r,cell.c,cell.v,false);
+ });
+ score=prev.score;prev=null;over=false;readout();PS_SFX.back();setMsg('已撤销');
+ document.getElementById('ov').hidden=true;
+}
 var KM={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',a:'left',d:'right',w:'up',s:'down',A:'left',D:'right',W:'up',S:'down'};
 document.addEventListener('keydown',function(e){if(KM[e.key]){e.preventDefault();move(KM[e.key])}});
 var sx=0,sy=0;document.getElementById('board').addEventListener('touchstart',function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
 document.getElementById('board').addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+ if(Math.abs(dx)<12&&Math.abs(dy)<12)return;
  if(Math.abs(dx)>Math.abs(dy))move(dx>0?'right':'left');else move(dy>0?'down':'up')},{passive:true});
 newGame();
 
